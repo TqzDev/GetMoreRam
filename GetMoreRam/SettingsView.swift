@@ -30,7 +30,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Account".loc) {
+            Section {
                 if sharedModel.isLogin {
                     HStack {
                         Text("Email".loc)
@@ -52,11 +52,13 @@ struct SettingsView: View {
                     }
                     .disabled(viewModel.isLoginInProgress)
                 }
+            } header: {
+                Text("Account".loc)
             } footer: {
                 Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.".loc)
             }
 
-            Section("Appearance".loc) {
+            Section {
                 Picker("Theme".loc, selection: $appTheme) {
                     Text("Light".loc).tag("light")
                     Text("Dark".loc).tag("dark")
@@ -66,21 +68,27 @@ struct SettingsView: View {
                     Text("English".loc).tag("en")
                     Text("Thai".loc).tag("th")
                 }
+            } header: {
+                Text("Appearance".loc)
             }
 
-            Section("Anisette Server Settings".loc) {
+            Section {
                 headerFieldRow(title: "Server URL".loc, headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
                 headerFieldRow(title: "Client Info".loc, headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
                 headerFieldRow(title: "User Agent".loc, headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
                 Button("Fetch From Anisette Server".loc) {
                     Task { await fetchClientInfo() }
                 }
+            } header: {
+                Text("Anisette Server Settings".loc)
             }
 
-            Section("Maintenance".loc) {
+            Section {
                 Button("Clean Up Keychain".loc, role: .destructive) {
                     cleanUp()
                 }
+            } header: {
+                Text("Maintenance".loc)
             }
         }
         .scrollContentBackground(.hidden)
