@@ -68,14 +68,15 @@ class LoginViewModel: ObservableObject {
         }
 
         do {
-            DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
-            DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
-            
             let anisetteData = try await DataManager.fetchAnisetteData { msg in
                 await MainActor.run {
                     self.logs += msg
                 }
             }
+            // fetchAnisetteData refreshes the selected server's client info and user agent.
+            // Apply those values only after the refresh so Apple auth uses matching headers.
+            DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
+            DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
             let authentication = try await DeveloperPortal.shared.authenticate(
                 appleID: appleID,
                 password: password,

@@ -447,11 +447,22 @@ struct SettingsView: View {
         request.timeoutInterval = 10
         let json: [String : String]
         do {
-            let (data, _) = try await URLSession.shared.data(for: request)
-            guard let json2 = try JSONSerialization.jsonObject(with: data) as? [String: String] else {
-                throw NSError(domain: "AnisetteDataViewModel", code: -2, userInfo: [NSLocalizedDescriptionKey: "Server response is not a valid JSON."])
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let httpResponse = response as? HTTPURLResponse,
+                  (200..<300).contains(httpResponse.statusCode) else {
+                let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+                throw NSError(domain: "AnisetteDataViewModel", code: status, userInfo: [
+                    NSLocalizedDescriptionKey: "Anisette server client_info request failed (HTTP \(status))."
+                ])
             }
-            json = json2
+            guard let json2 = try JSONSerialization.jsonObject(with: data) as? [String: String],
+                  let clientInfo = json2["client_info"], !clientInfo.isEmpty,
+                  let userAgent = json2["user_agent"], !userAgent.isEmpty else {
+                throw NSError(domain: "AnisetteDataViewModel", code: -2, userInfo: [
+                    NSLocalizedDescriptionKey: "Anisette server response is missing client_info or user_agent."
+                ])
+            }
+            json = ["client_info": clientInfo, "user_agent": userAgent]
             
         } catch {
             errorInfo = error.localizedDescription

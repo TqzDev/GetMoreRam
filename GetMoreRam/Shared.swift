@@ -83,9 +83,10 @@ extension String: @retroactive LocalizedError {
 
 class SharedModel: ObservableObject {
     @Published var isLogin = false
-    @AppStorage("AnisetteServer") var anisetteServerURL = "https://new.ani.sidestore.io"
+    @AppStorage("AnisetteServer") var anisetteServerURL = "https://ani.jkcoxson.com"
     @AppStorage("AnisetteClientInfo") var anisetteClientInfo = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
     @AppStorage("AnisetteUA") var anisetteUA = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+    @AppStorage("AnisetteProvisioningServer") var anisetteProvisioningServer = ""
     var anisetteHeader: AnisetteRequestHeaders?
     var session: Session?
     var account: Account?
@@ -104,7 +105,40 @@ class DataManager {
         }
         await logger?("Anisette URL: \(url.absoluteString)\n")
 
+        // Client info and user agent are tied to the selected v3 server. Refresh them
+        // before provisioning so a server change cannot leave stale Apple headers behind.
+        let clientInfoURL = url.appendingPathComponent("v3").appendingPathComponent("client_info")
+        var clientInfoRequest = URLRequest(url: clientInfoURL)
+        clientInfoRequest.timeoutInterval = 15
+        let (clientInfoData, clientInfoResponse) = try await URLSession.shared.data(for: clientInfoRequest)
+        guard let httpResponse = clientInfoResponse as? HTTPURLResponse,
+              (200..<300).contains(httpResponse.statusCode) else {
+            let status = (clientInfoResponse as? HTTPURLResponse)?.statusCode ?? -1
+            throw NSError(domain: "AnisetteServer", code: status, userInfo: [
+                NSLocalizedDescriptionKey: "Anisette server client_info request failed (HTTP \(status))."
+            ])
+        }
+        guard let clientInfoJSON = try JSONSerialization.jsonObject(with: clientInfoData) as? [String: Any],
+              let clientInfo = (clientInfoJSON["client_info"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !clientInfo.isEmpty,
+              let userAgent = (clientInfoJSON["user_agent"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !userAgent.isEmpty else {
+            throw NSError(domain: "AnisetteServer", code: -2, userInfo: [
+                NSLocalizedDescriptionKey: "Anisette server returned invalid client_info or user_agent values."
+            ])
+        }
+        DataManager.shared.model.anisetteClientInfo = clientInfo
+        DataManager.shared.model.anisetteUA = userAgent
+        await logger?("Fetched current Anisette client info\n")
+
         let keychain = Keychain.shared
+        let provisioningServer = url.host?.lowercased() ?? url.absoluteString
+        if DataManager.shared.model.anisetteProvisioningServer != provisioningServer {
+            // An ADI blob is provisioned by a specific server and must not be reused
+            // after switching servers. Keep the device identifier, but provision a new blob.
+            keychain.adiPb = nil
+            await logger?("Anisette server changed. Starting fresh provisioning.\n")
+        }
         let savedIdentifier = keychain.anisetteDeviceIdentifier
         let identifier = savedIdentifier ?? UUID()
         let savedBlob = savedIdentifier == nil ? nil : keychain.adiPb.flatMap { Data(base64Encoded: $0) }
@@ -131,6 +165,7 @@ class DataManager {
             keychain.identifier = withUnsafeBytes(of: identifier.uuid) { Data($0).base64EncodedString() }
             keychain.adiPb = newBlob.base64EncodedString()
         }
+        DataManager.shared.model.anisetteProvisioningServer = provisioningServer
         await logger?("Successfully fetched Anisette data\n")
         return result.data
     }
