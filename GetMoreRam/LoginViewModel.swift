@@ -5,6 +5,7 @@
 //  Created by s s on 2025/3/15.
 //
 import SwiftUI
+import UIKit
 import SideSign
 import AnisetteKit
 
@@ -60,6 +61,13 @@ class LoginViewModel: ObservableObject {
         // so the LiveContainer login form can restore them on its next opening.
         Keychain.shared.appleIDEmailAddress = appleID.trimmingCharacters(in: .whitespacesAndNewlines)
         Keychain.shared.appleIDPassword = password
+        logs += "\n=== Sign-in attempt ===\n"
+        logs += "Started: \(ISO8601DateFormatter().string(from: Date()))\n"
+        logs += "Apple ID: \(maskedAppleID(appleID))\n"
+        logs += "App: \(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram")\n"
+        logs += "Bundle ID: \(Bundle.main.bundleIdentifier ?? "Unknown")\n"
+        logs += "iOS: \(UIDevice.current.systemVersion)\n"
+        logs += "Anisette server: \(sanitizedServerURL(DataManager.shared.model.anisetteServerURL))\n"
         
         defer {
             verificationCodeContinuation = nil
@@ -84,6 +92,10 @@ class LoginViewModel: ObservableObject {
                 Bundle.main.bundleIdentifier ?? "com.aigch.nmsl"
             DeveloperPortal.shared.customHeaders.grandSlam.clientAppName =
                 Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
+            logs += "GrandSlam app name: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
+            logs += "GrandSlam bundle ID: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
+            logs += "Anisette client info: \(DataManager.shared.model.anisetteClientInfo)\n"
+            logs += "Anisette user agent: \(DataManager.shared.model.anisetteUA)\n"
             let authentication = try await DeveloperPortal.shared.authenticate(
                 appleID: appleID,
                 password: password,
@@ -119,7 +131,7 @@ class LoginViewModel: ObservableObject {
             if isAuthenticationCancellationRequested {
                 throw CancellationError()
             }
-            print(error)
+            logs += "Sign-in failed:\n\(error.detailedDescription)\n"
             throw error
         }
     }
@@ -147,6 +159,20 @@ class LoginViewModel: ObservableObject {
             needVerificationCode = true
             isVerificationCodeSubmitting = false
         }
+    }
+
+    private func maskedAppleID(_ value: String) -> String {
+        guard let separator = value.firstIndex(of: "@") else { return "•••" }
+        return "\(value.prefix(1))•••\(value[separator...])"
+    }
+
+    private func sanitizedServerURL(_ value: String) -> String {
+        guard var components = URLComponents(string: value) else { return "Invalid URL" }
+        components.user = nil
+        components.password = nil
+        components.query = nil
+        components.fragment = nil
+        return components.string ?? "Invalid URL"
     }
 
 

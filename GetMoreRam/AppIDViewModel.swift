@@ -52,22 +52,35 @@ class AppIDModel : ObservableObject, Hashable {
 
 class AppIDViewModel : ObservableObject {
     @Published var appIDs : [AppIDModel] = []
+    @Published var logs = ""
     
     func fetchAppIDs() async throws {
         guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
             throw "Please Login First"
         }
-        
-        let ids = try await DeveloperPortal.shared.fetchAppIDs(for: team, session: session)
-        if ids.isEmpty {
-            throw "No App ID was found. Are you logged into the wrong account?"
-        }
-        
+
         await MainActor.run {
-            appIDs.removeAll()
-            for id in ids {
-                appIDs.append(AppIDModel(appID: id))
+            logs += "Fetching App IDs for team \(team.identifier)...\n"
+        }
+        do {
+            let ids = try await DeveloperPortal.shared.fetchAppIDs(for: team, session: session)
+            if ids.isEmpty {
+                throw "No App ID was found. Are you logged into the wrong account?"
             }
+
+            await MainActor.run {
+                appIDs.removeAll()
+                for id in ids {
+                    appIDs.append(AppIDModel(appID: id))
+                }
+                logs += "Fetched \(ids.count) App IDs from team \(team.identifier).\n"
+            }
+        } catch {
+            let details = error.detailedDescription
+            await MainActor.run {
+                logs += "Fetching App IDs failed:\n\(details)\n"
+            }
+            throw error
         }
     }
 }

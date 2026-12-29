@@ -110,7 +110,12 @@ class DataManager {
               let scheme = url.scheme?.lowercased(), ["https", "http"].contains(scheme) else {
             throw AnisetteError.invalidURL
         }
-        await logger?("Anisette URL: \(url.absoluteString)\n")
+        var sanitizedURL = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        sanitizedURL?.user = nil
+        sanitizedURL?.password = nil
+        sanitizedURL?.query = nil
+        sanitizedURL?.fragment = nil
+        await logger?("Anisette URL: \(sanitizedURL?.string ?? url.host ?? "Unknown")\n")
 
         // Client info and user agent are tied to the selected v3 server. Refresh them
         // before provisioning so a server change cannot leave stale Apple headers behind.

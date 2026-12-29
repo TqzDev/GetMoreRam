@@ -6,17 +6,25 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
+    @StateObject private var appIDViewModel = AppIDViewModel()
+    @StateObject private var loginViewModel = LoginViewModel()
+
     var body: some View {
         TabView {
-            AppIDView(viewModel: AppIDViewModel())
+            AppIDView(viewModel: appIDViewModel)
                 .tabItem {
                     Label("App IDs".loc, systemImage: "square.stack.3d.up.fill")
                 }
-            SettingsView(viewModel: LoginViewModel())
+            SettingsView(viewModel: loginViewModel)
                 .tabItem {
                     Label("Settings".loc, systemImage: "gearshape.fill")
+                }
+            LogsView(loginViewModel: loginViewModel, appIDViewModel: appIDViewModel)
+                .tabItem {
+                    Label("Logs".loc, systemImage: "text.alignleft")
                 }
         }
 
@@ -27,6 +35,89 @@ struct ContentView: View {
     
     func test() {
         
+    }
+}
+
+private struct LogsView: View {
+    @ObservedObject var loginViewModel: LoginViewModel
+    @ObservedObject var appIDViewModel: AppIDViewModel
+    @EnvironmentObject private var sharedModel: SharedModel
+    @State private var copied = false
+
+    private var diagnosticReport: String {
+        let bundleID = Bundle.main.bundleIdentifier ?? "Unknown"
+        let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
+        let maskedAppleID = loginViewModel.appleID.isEmpty
+            ? (Keychain.shared.appleIDEmailAddress.map(maskAppleID) ?? "Not entered")
+            : maskAppleID(loginViewModel.appleID)
+        let appIDs = appIDViewModel.appIDs.map { "- \($0.bundleID)" }.joined(separator: "\n")
+
+        return [
+            "Get More Ram diagnostics",
+            "App: \(appName)",
+            "Bundle ID: \(bundleID)",
+            "iOS: \(UIDevice.current.systemVersion)",
+            "Apple ID: \(maskedAppleID)",
+            "Team ID: \(sharedModel.team?.identifier ?? "Not signed in")",
+            "",
+            "App IDs (\(appIDViewModel.appIDs.count))",
+            appIDs.isEmpty ? "(none loaded)" : appIDs,
+            "",
+            "Settings",
+            "Anisette server: \(sanitizedServerURL(sharedModel.anisetteServerURL))",
+            "Anisette client info: \(sharedModel.anisetteClientInfo)",
+            "Anisette user agent: \(sharedModel.anisetteUA)",
+            "GrandSlam app name: \(appName)",
+            "GrandSlam bundle ID: \(bundleID)",
+            "",
+            "Logs",
+            loginViewModel.logs.isEmpty ? "(no sign-in logs yet)" : loginViewModel.logs,
+            "App ID activity",
+            appIDViewModel.logs.isEmpty ? "(no App ID activity yet)" : appIDViewModel.logs
+        ].joined(separator: "\n")
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Text(diagnosticReport)
+                    .font(.system(.footnote, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+            }
+            .navigationTitle("Logs".loc)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        UIPasteboard.general.string = diagnosticReport
+                        copied = true
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 1_500_000_000)
+                            copied = false
+                        }
+                    } label: {
+                        Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    }
+                }
+            }
+        }
+    }
+
+    private func maskAppleID(_ value: String) -> String {
+        guard let separator = value.firstIndex(of: "@") else { return "•••" }
+        let localPart = value[..<separator]
+        let visiblePrefix = localPart.prefix(1)
+        return "\(visiblePrefix)•••\(value[separator...])"
+    }
+
+    private func sanitizedServerURL(_ value: String) -> String {
+        guard var components = URLComponents(string: value) else { return "Invalid URL" }
+        components.user = nil
+        components.password = nil
+        components.query = nil
+        components.fragment = nil
+        return components.string ?? "Invalid URL"
     }
 }
 
