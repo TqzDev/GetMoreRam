@@ -63,17 +63,59 @@ extension String: @retroactive LocalizedError {
 //    }()
     
     var loc: String {
-//        let message = NSLocalizedString(self, comment: "")
-//        if message != self {
-//            return message
-//        }
-//
-//        if let forcedString = String.enBundle?.localizedString(forKey: self, value: nil, table: nil){
-//            return forcedString
-//        }else {
-            return self
-//        }
+        guard UserDefaults.standard.string(forKey: "appLanguage") == "th" else { return self }
+        return Self.thaiTranslations[self] ?? self
     }
+
+    private static var thaiTranslations: [String: String] { [
+        "App IDs": "App ID",
+        "Settings": "\u{e01}\u{e32}\u{e23}\u{e15}\u{e31}\u{e49}\u{e07}\u{e04}\u{e48}\u{e32}",
+        "Logs": "\u{e1a}\u{e31}\u{e19}\u{e17}\u{e36}\u{e01}",
+        "Refresh": "\u{e23}\u{e35}\u{e40}\u{e1f}\u{e23}\u{e0a}",
+        "Server Response": "\u{e01}\u{e32}\u{e23}\u{e15}\u{e2d}\u{e1a}\u{e01}\u{e25}\u{e31}\u{e1a}\u{e08}\u{e32}\u{e01}\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}",
+        "Add Increased Memory Limit": "\u{e40}\u{e1e}\u{e34}\u{e48}\u{e21}\u{e02}\u{e35}\u{e14}\u{e08}\u{e33}\u{e01}\u{e31}\u{e14}\u{e2b}\u{e19}\u{e48}\u{e27}\u{e22}\u{e04}\u{e27}\u{e32}\u{e21}\u{e08}\u{e33}",
+        "Check": "\u{e15}\u{e23}\u{e27}\u{e08}\u{e2a}\u{e2d}\u{e1a}",
+        "Copy": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01}",
+        "Copied": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01}\u{e41}\u{e25}\u{e49}\u{e27}",
+        "Account": "\u{e1a}\u{e31}\u{e0d}\u{e0a}\u{e35}",
+        "Appearance": "\u{e18}\u{e35}\u{e21}",
+        "Theme": "\u{e18}\u{e35}\u{e21}",
+        "Language": "\u{e20}\u{e32}\u{e29}\u{e32}",
+        "Maintenance": "\u{e01}\u{e32}\u{e23}\u{e08}\u{e31}\u{e14}\u{e01}\u{e32}\u{e23}",
+        "Anisette Server Settings": "\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c} Anisette",
+        "Email": "\u{e2d}\u{e35}\u{e40}\u{e21}\u{e25}",
+        "Import": "\u{e19}\u{e33}\u{e40}\u{e02}\u{e49}\u{e32}",
+        "Apple ID": "Apple ID",
+        "Verification Code": "\u{e23}\u{e2b}\u{e31}\u{e2a}\u{e22}\u{e37}\u{e19}\u{e22}\u{e31}\u{e19}",
+        "Continue": "\u{e14}\u{e33}\u{e40}\u{e19}\u{e34}\u{e19}\u{e01}\u{e32}\u{e23}\u{e15}\u{e48}\u{e2d}",
+        "Debugging": "\u{e02}\u{e49}\u{e2d}\u{e21}\u{e39}\u{e25}\u{e27}\u{e34}\u{e19}\u{e34}\u{e08}\u{e09}\u{e31}\u{e22}",
+        "Choose Team": "\u{e40}\u{e25}\u{e37}\u{e2d}\u{e01}\u{e17}\u{e35}\u{e21}",
+        "Light": "\u{e2a}\u{e27}\u{e48}\u{e32}\u{e07}",
+        "Dark": "\u{e21}\u{e37}\u{e14}",
+        "Black": "\u{e14}\u{e33}",
+        "English": "\u{e2d}\u{e31}\u{e07}\u{e01}\u{e24}\u{e29}",
+        "Thai": "\u{e44}\u{e17}\u{e22}",
+        "Sign in": "\u{e40}\u{e02}\u{e49}\u{e32}\u{e2a}\u{e39}\u{e48}\u{e23}\u{e30}\u{e1a}\u{e1a}",
+        "Import SideStore Account": "\u{e19}\u{e33}\u{e40}\u{e02}\u{e49}\u{e32}\u{e1a}\u{e31}\u{e0d}\u{e0a}\u{e35} SideStore",
+        "Clean Up Keychain": "\u{e25}\u{e49}\u{e32}\u{e07}\u{e02}\u{e49}\u{e2d}\u{e21}\u{e39}\u{e25} Keychain",
+        "Server URL": "\u{e17}\u{e35}\u{e48}\u{e2d}\u{e22}\u{e39}\u{e48}\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}",
+        "Client Info": "\u{e02}\u{e49}\u{e2d}\u{e21}\u{e39}\u{e25}\u{e44}\u{e04}\u{e25}\u{e40}\u{e2d}\u{e19}\u{e15}\u{e4c}",
+        "User Agent": "User Agent",
+        "Fetch From Anisette Server": "\u{e14}\u{e36}\u{e07}\u{e02}\u{e49}\u{e2d}\u{e21}\u{e39}\u{e25}\u{e08}\u{e32}\u{e01} Anisette server",
+        "Team ID": "Team ID",
+        "Password": "\u{e23}\u{e2b}\u{e31}\u{e2a}\u{e1c}\u{e48}\u{e32}\u{e19}",
+        "Cancel": "\u{e22}\u{e01}\u{e40}\u{e25}\u{e34}\u{e01}",
+        "OK": "\u{e15}\u{e01}\u{e25}\u{e07}",
+        "Error": "\u{e02}\u{e49}\u{e2d}\u{e1c}\u{e34}\u{e14}\u{e1e}\u{e25}\u{e32}\u{e14}",
+        "Info": "\u{e02}\u{e49}\u{e2d}\u{e21}\u{e39}\u{e25}",
+        "Copy App IDs": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01} App ID \u{e17}\u{e31}\u{e49}\u{e07}\u{e2b}\u{e21}\u{e14}",
+        "Copied App IDs": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01} App ID \u{e41}\u{e25}\u{e49}\u{e27}",
+        "Copy Response": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01} response",
+        "No server response": "\u{e22}\u{e31}\u{e07}\u{e44}\u{e21}\u{e48}\u{e21}\u{e35}\u{e01}\u{e32}\u{e23}\u{e15}\u{e2d}\u{e1a}\u{e01}\u{e25}\u{e31}\u{e1a}\u{e08}\u{e32}\u{e01}\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}",
+        "This action could not be completed due to possible environment mismatch.": "\u{e14}\u{e33}\u{e40}\u{e19}\u{e34}\u{e19}\u{e01}\u{e32}\u{e23}\u{e44}\u{e21}\u{e48}\u{e44}\u{e14}\u{e49} \u{e40}\u{e19}\u{e37}\u{e48}\u{e2d}\u{e07}\u{e08}\u{e32}\u{e01}\u{e2a}\u{e20}\u{e32}\u{e1e}\u{e41}\u{e27}\u{e14}\u{e25}\u{e49}\u{e2d}\u{e21}\u{e2d}\u{e32}\u{e08}\u{e44}\u{e21}\u{e48}\u{e15}\u{e23}\u{e07}\u{e01}\u{e31}\u{e19}",
+        "File Password": "\u{e23}\u{e2b}\u{e31}\u{e2a}\u{e44}\u{e1f}\u{e25}\u{e4c}",
+        "SideStore Account": "\u{e1a}\u{e31}\u{e0d}\u{e0a}\u{e35} SideStore"
+    ] }
     
     func localizeWithFormat(_ arguments: CVarArg...) -> String{
         String.localizedStringWithFormat(self.loc, arguments)

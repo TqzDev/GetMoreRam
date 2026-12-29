@@ -5,15 +5,18 @@
 //  Created by s s on 2025/3/15.
 //
 import SwiftUI
+import UIKit
 
 struct AppIDEditView : View {
     @StateObject var viewModel : AppIDModel
+    @AppStorage("appTheme") private var appTheme = "light"
     
     @State private var errorShow = false
     @State private var errorInfo = ""
     
     @State private var infoShow = false
     @State private var infoInfo = ""
+    @State private var responseCopied = false
     
     var body: some View {
         Form {
@@ -21,29 +24,50 @@ struct AppIDEditView : View {
                 Button {
                     Task { await addIncreasedMemoryLimit() }
                 } label: {
-                    Text("Add Increased Memory Limit")
+                    Text("Add Increased Memory Limit".loc)
                 }
                 Button {
                     Task { await check() }
                 } label: {
-                    Text("Check")
+                    Text("Check".loc)
                 }
             }
             
             Section {
-                Text(viewModel.result)
-                    .font(.system(.subheadline, design: .monospaced))
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("Server Response".loc)
+                            .font(.headline)
+                        Spacer()
+                        Button {
+                            UIPasteboard.general.string = viewModel.result
+                            responseCopied = true
+                        } label: {
+                            Label(responseCopied ? "Copied".loc : "Copy Response".loc,
+                                  systemImage: responseCopied ? "checkmark" : "doc.on.doc")
+                                .labelStyle(.iconOnly)
+                        }
+                        .disabled(viewModel.result.isEmpty)
+                        .accessibilityLabel(responseCopied ? "Copied".loc : "Copy Response".loc)
+                    }
+                    Text(viewModel.result.isEmpty ? "No server response".loc : viewModel.result)
+                        .font(.system(.subheadline, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             } header: {
-                Text("Server Response")
+                EmptyView()
             }
         }
-        .alert("Error", isPresented: $errorShow){
+        .scrollContentBackground(.hidden)
+        .background(appTheme == "black" ? Color.black : Color(uiColor: .systemGroupedBackground))
+        .alert("Error".loc, isPresented: $errorShow){
             Button("OK".loc, action: {
             })
         } message: {
             Text(errorInfo)
         }
-        .alert("Info", isPresented: $infoShow){
+        .alert("Info".loc, isPresented: $infoShow){
             Button("OK".loc, action: {
             })
         } message: {
@@ -84,6 +108,8 @@ struct AppIDEditView : View {
 
 struct AppIDView : View {
     @StateObject var viewModel : AppIDViewModel
+    @State private var appIDsCopied = false
+    @AppStorage("appTheme") private var appTheme = "light"
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -100,11 +126,11 @@ struct AppIDView : View {
                         }
                     }
                 } header: {
-                    Text("App IDs")
+                    Text("App IDs".loc)
                 }
                 
                 Section {
-                    Button("Refresh") {
+                    Button("Refresh".loc) {
                         Task { await refreshButtonClicked() }
                     }
                 }
@@ -115,7 +141,24 @@ struct AppIDView : View {
             } message: {
                 Text(errorInfo)
             }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        UIPasteboard.general.string = viewModel.appIDs.map(\.bundleID).joined(separator: "\n")
+                        appIDsCopied = true
+                    } label: {
+                        Label(appIDsCopied ? "Copied App IDs".loc : "Copy App IDs".loc,
+                              systemImage: appIDsCopied ? "checkmark" : "doc.on.doc")
+                            .labelStyle(.iconOnly)
+                    }
+                    .disabled(viewModel.appIDs.isEmpty)
+                    .accessibilityLabel(appIDsCopied ? "Copied App IDs".loc : "Copy App IDs".loc)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(appTheme == "black" ? Color.black : Color(uiColor: .systemGroupedBackground))
         }
+        .navigationTitle("App IDs".loc)
         .navigationViewStyle(StackNavigationViewStyle())
     }
     

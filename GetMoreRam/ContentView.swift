@@ -11,6 +11,8 @@ import UIKit
 struct ContentView: View {
     @StateObject private var appIDViewModel = AppIDViewModel()
     @StateObject private var loginViewModel = LoginViewModel()
+    @AppStorage("appTheme") private var appTheme = "light"
+    @AppStorage("appLanguage") private var appLanguage = "en"
 
     var body: some View {
         TabView {
@@ -29,7 +31,9 @@ struct ContentView: View {
         }
 
         .environmentObject(DataManager.shared.model)
-        
+        .preferredColorScheme(appTheme == "light" ? .light : .dark)
+        .tint(appTheme == "black" ? .white : .accentColor)
+        .accessibilityIdentifier("app-language-\(appLanguage)")
 
     }
     
@@ -42,6 +46,7 @@ private struct LogsView: View {
     @ObservedObject var loginViewModel: LoginViewModel
     @ObservedObject var appIDViewModel: AppIDViewModel
     @EnvironmentObject private var sharedModel: SharedModel
+    @AppStorage("appTheme") private var appTheme = "light"
     @State private var copied = false
 
     private var diagnosticReport: String {
@@ -86,6 +91,7 @@ private struct LogsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
             }
+            .background(appTheme == "black" ? Color.black : Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Logs".loc)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -97,7 +103,8 @@ private struct LogsView: View {
                             copied = false
                         }
                     } label: {
-                        Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        Label(copied ? "Copied".loc : "Copy".loc,
+                              systemImage: copied ? "checkmark" : "doc.on.doc")
                     }
                 }
             }

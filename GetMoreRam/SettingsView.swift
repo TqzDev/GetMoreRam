@@ -15,6 +15,8 @@ struct SettingsView: View {
     @State var teamId = ""
     @StateObject var viewModel : LoginViewModel
     @EnvironmentObject private var sharedModel : SharedModel
+    @AppStorage("appTheme") private var appTheme = "light"
+    @AppStorage("appLanguage") private var appLanguage = "en"
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -28,69 +30,75 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-
-            Section {
+            Section("Account".loc) {
                 if sharedModel.isLogin {
                     HStack {
-                        Text("Email")
+                        Text("Email".loc)
                         Spacer()
                         Text(email)
                     }
                     HStack {
-                        Text("Team ID")
+                        Text("Team ID".loc)
                         Spacer()
                         Text(teamId)
                     }
                 } else {
-                    Button("Sign in") {
+                    Button("Sign in".loc) {
                         viewModel.loginModalShow = true
                     }
                     
-                    Button("Import SideStore Account") {
+                    Button("Import SideStore Account".loc) {
                         isImportingSideStoreAccount = true
                     }
                     .disabled(viewModel.isLoginInProgress)
                 }
-            } header: {
-                Text("Account")
             } footer: {
-                Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.")
+                Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.".loc)
             }
 
-            Section {
-                Button("Clean Up Keychain") {
-                    cleanUp()
+            Section("Appearance".loc) {
+                Picker("Theme".loc, selection: $appTheme) {
+                    Text("Light".loc).tag("light")
+                    Text("Dark".loc).tag("dark")
+                    Text("Black".loc).tag("black")
                 }
-            } footer: {
-                Text("If something went wrong during signing in, please try to clean up the keychain, repoen the app and try again.")
+                Picker("Language".loc, selection: $appLanguage) {
+                    Text("English".loc).tag("en")
+                    Text("Thai".loc).tag("th")
+                }
             }
-            
-            Section {
-                headerFieldRow(title: "Server URL", headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
-                headerFieldRow(title: "Client Info", headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
-                headerFieldRow(title: "User Agent", headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
-                
-                Button("Fetch From Anisette Server") {
+
+            Section("Anisette Server Settings".loc) {
+                headerFieldRow(title: "Server URL".loc, headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
+                headerFieldRow(title: "Client Info".loc, headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
+                headerFieldRow(title: "User Agent".loc, headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
+                Button("Fetch From Anisette Server".loc) {
                     Task { await fetchClientInfo() }
                 }
-            } header: {
-                Text("Anisette Server Settings")
+            }
+
+            Section("Maintenance".loc) {
+                Button("Clean Up Keychain".loc, role: .destructive) {
+                    cleanUp()
+                }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(appTheme == "black" ? Color.black : Color(uiColor: .systemGroupedBackground))
         .scrollDismissesKeyboard(.immediately)
-        .alert("Error", isPresented: $errorShow){
+        .alert("Error".loc, isPresented: $errorShow){
             Button("OK".loc, action: {
             })
         } message: {
             Text(errorInfo)
         }
-        .alert("SideStore Account", isPresented: $importResultShow){
+        .alert("SideStore Account".loc, isPresented: $importResultShow){
             Button("OK".loc, action: {
             })
         } message: {
             Text(importResultInfo)
         }
-        .alert("File Password", isPresented: $sideStoreFilePasswordShow){
+        .alert("File Password".loc, isPresented: $sideStoreFilePasswordShow){
             SecureField("Password", text: $sideStoreFilePassword)
             Button("Import".loc, action: {
                 importEncryptedSideStoreAccount()
@@ -99,7 +107,7 @@ struct SettingsView: View {
                 cancelSideStoreFilePassword()
             })
         } message: {
-            Text("This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.")
+            Text("This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.".loc)
         }
         .fileImporter(
             isPresented: $isImportingSideStoreAccount,
@@ -129,24 +137,24 @@ struct SettingsView: View {
                         .disableAutocorrection(true)
                         .disabled(viewModel.isLoginInProgress)
                 } header: {
-                    Text("Apple ID")
+                    Text("Apple ID".loc)
                 }
                 Section {
                     SecureField("", text: $viewModel.password)
                         .disabled(viewModel.isLoginInProgress)
                 } header: {
-                    Text("Password")
+                    Text("Password".loc)
                 }
                 if viewModel.needVerificationCode {
                     Section {
                         TextField("", text: $viewModel.verificationCode)
                             .disabled(viewModel.isVerificationCodeSubmitting)
                     } header: {
-                        Text("Verification Code")
+                        Text("Verification Code".loc)
                     }
                 }
                 Section {
-                    Button("Continue") {
+                    Button("Continue".loc) {
                         Task{ await loginButtonClicked() }
                     }
                     .disabled(continueButtonDisabled)
@@ -156,14 +164,14 @@ struct SettingsView: View {
                     Text(viewModel.logs)
                         .font(.system(.subheadline, design: .monospaced))
                 } header: {
-                    Text("Debugging")
+                    Text("Debugging".loc)
                 }
             }
-            .navigationTitle("Sign in")
+            .navigationTitle("Sign in".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel", role: .cancel) {
+                    Button("Cancel".loc, role: .cancel) {
                         viewModel.cancelAuthentication()
                         viewModel.loginModalShow = false
                     }
@@ -195,11 +203,11 @@ struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle("Choose Team")
+            .navigationTitle("Choose Team".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel", role: .cancel) {
+                    Button("Cancel".loc, role: .cancel) {
                         cancelTeamSelection()
                     }
                 }
@@ -220,11 +228,11 @@ struct SettingsView: View {
             HStack {
                 Text(title)
                     .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(.white)
+                .foregroundColor(.primary)
                 Spacer()
                 Text(headerKey)
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.45))
+                    .foregroundColor(.secondary)
             }
             
             if isMultiline {
@@ -239,19 +247,19 @@ struct SettingsView: View {
                 #else
                 TextField(placeholder, text: text)
                     .font(.system(size: 13, design: .monospaced))
-                    .foregroundColor(.white)
+                    .foregroundColor(.primary)
                     .padding(8)
-                    .background(Color.white.opacity(0.06))
+                    .background(Color.primary.opacity(0.05))
                     .cornerRadius(8)
                 #endif
             } else {
                 TextField(placeholder, text: text)
                     .font(.system(size: 13, design: .monospaced))
-                    .foregroundColor(.white)
+                    .foregroundColor(.primary)
                     .autocapitalization(autocapitalization)
                     .disableAutocorrection(true)
                     .padding(8)
-                    .background(Color.white.opacity(0.06))
+                    .background(Color.primary.opacity(0.05))
                     .cornerRadius(8)
             }
         }
@@ -464,7 +472,7 @@ struct SettingsView: View {
             }
             json = [
                 "client_info": DataManager.normalizedAnisetteClientInfo(clientInfo),
-                "user_agent": userAgent
+                "user_agent": DataManager.normalizedAnisetteUserAgent(userAgent)
             ]
             
         } catch {
