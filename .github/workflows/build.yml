@@ -13,9 +13,8 @@ on:
 jobs:
   build:
     name: Build using xcodebuild command
-    # Use the standard Apple Silicon image; the Intel macOS 26 runner stalled
-    # while mounting the Metal toolchain during xcodebuild archive.
-    runs-on: macos-26
+    # Keep the known-good Intel runner; macOS arm64 capacity is currently constrained.
+    runs-on: macos-26-intel
     timeout-minutes: 30
     env:
       scheme: GetMoreRam
