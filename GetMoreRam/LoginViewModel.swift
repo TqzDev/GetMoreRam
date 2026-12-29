@@ -22,9 +22,57 @@ class LoginViewModel: ObservableObject {
     @Published private(set) var isVerificationCodeSubmitting = false
     @Published var logs = ""
     @Published var availableTeams: [Team] = []
+    @Published var launchLoginNotice: String?
     
     private var verificationCodeContinuation: CheckedContinuation<TwoFactorResponse, Never>?
     private var isAuthenticationCancellationRequested = false
+    private var didAttemptLaunchRestore = false
+
+    func restoreLoginOnLaunch() async {
+        guard !didAttemptLaunchRestore else { return }
+        didAttemptLaunchRestore = true
+
+        let model = DataManager.shared.model
+        if let session = model.session, model.account != nil, model.team != nil {
+            guard session.isExpired else { return }
+            do {
+                try await renewExpiredSession()
+                launchLoginNotice = "Session renewed automatically."
+            } catch {
+                launchLoginNotice = "Automatic session renewal failed.\n\(error.detailedDescription)"
+            }
+            return
+        }
+
+        guard let savedEmail = Keychain.shared.appleIDEmailAddress,
+              let savedPassword = Keychain.shared.appleIDPassword,
+              !savedEmail.isEmpty, !savedPassword.isEmpty else { return }
+
+        let previousTeamID = model.team?.identifier
+        appleID = savedEmail
+        password = savedPassword
+        loginModalShow = true
+        do {
+            guard try await authenticate(resetLogs: false) else {
+                loginModalShow = false
+                return
+            }
+            loginModalShow = false
+            if let team = availableTeams.first(where: { $0.identifier == previousTeamID })
+                ?? (availableTeams.count == 1 ? availableTeams.first : nil) {
+                model.team = team
+                model.isLogin = true
+                availableTeams = []
+                launchLoginNotice = "Signed in automatically."
+            } else if !availableTeams.isEmpty {
+                teamSelectionShow = true
+                launchLoginNotice = "Signed in automatically. Choose a team in Settings."
+            }
+        } catch {
+            loginModalShow = false
+            launchLoginNotice = "Automatic sign-in failed.\n\(error.detailedDescription)"
+        }
+    }
     
     func submitVerificationCode() {
         guard !isVerificationCodeSubmitting,

@@ -26,7 +26,6 @@ struct SettingsView: View {
     @State private var sideStoreFilePasswordShow = false
     @State private var sideStoreFilePassword = ""
     @State private var pendingSideStoreAccountData: Data?
-    @State private var didAttemptCredentialRestore = false
 
 
     var body: some View {
@@ -138,15 +137,8 @@ struct SettingsView: View {
         }
         .onAppear {
             if appTheme == "black" { appTheme = "dark" }
-            guard !didAttemptCredentialRestore else { return }
-            didAttemptCredentialRestore = true
-            if let savedEmail = Keychain.shared.appleIDEmailAddress,
-               let savedPassword = Keychain.shared.appleIDPassword,
-               !savedEmail.isEmpty, !savedPassword.isEmpty, !sharedModel.isLogin {
-                viewModel.appleID = savedEmail
-                viewModel.password = savedPassword
-                Task { await loginButtonClicked() }
-            }
+            email = sharedModel.account?.appleID ?? Keychain.shared.appleIDEmailAddress ?? ""
+            teamId = sharedModel.team?.identifier ?? ""
         }
         }
     }

@@ -13,21 +13,25 @@ struct ContentView: View {
     @StateObject private var loginViewModel = LoginViewModel.shared
     @AppStorage("appTheme") private var appTheme = "light"
     @AppStorage("appLanguage") private var appLanguage = "en"
+    @State private var selectedTab = 0
 
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             AppIDView(viewModel: appIDViewModel)
                 .tabItem {
                     Label("App IDs".loc, systemImage: "square.stack.3d.up.fill")
                 }
+                .tag(0)
             SettingsView(viewModel: loginViewModel)
                 .tabItem {
                     Label("Settings".loc, systemImage: "gearshape.fill")
                 }
+                .tag(1)
             LogsView(loginViewModel: loginViewModel, appIDViewModel: appIDViewModel)
                 .tabItem {
                     Label("Logs".loc, systemImage: "text.alignleft")
                 }
+                .tag(2)
         }
 
         .environmentObject(DataManager.shared.model)
@@ -37,6 +41,22 @@ struct ContentView: View {
         .accessibilityIdentifier("app-language-\(appLanguage)")
         .onAppear {
             if appTheme == "black" { appTheme = "dark" }
+        }
+        .task {
+            if (DataManager.shared.model.session == nil || DataManager.shared.model.session?.isExpired == true),
+               Keychain.shared.appleIDEmailAddress != nil,
+               Keychain.shared.appleIDPassword != nil {
+                selectedTab = 1
+            }
+            await loginViewModel.restoreLoginOnLaunch()
+        }
+        .alert("Sign-in status".loc, isPresented: Binding(
+            get: { loginViewModel.launchLoginNotice != nil },
+            set: { if !$0 { loginViewModel.launchLoginNotice = nil } }
+        )) {
+            Button("OK".loc) { loginViewModel.launchLoginNotice = nil }
+        } message: {
+            Text(loginViewModel.launchLoginNotice ?? "")
         }
 
     }

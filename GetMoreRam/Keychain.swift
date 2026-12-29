@@ -81,6 +81,15 @@ public class Keychain
     @KeychainItem(key: "adiPb")
     public var adiPb: String?
 
+    @KeychainItem(key: "developerPortalSession")
+    public var developerPortalSessionData: Data?
+
+    @KeychainItem(key: "developerPortalAccount")
+    public var developerPortalAccountData: Data?
+
+    @KeychainItem(key: "developerPortalTeam")
+    public var developerPortalTeamData: Data?
+
     var anisetteDeviceIdentifier: UUID? {
         guard let identifier else { return nil }
         if let uuid = UUID(uuidString: identifier) {
@@ -105,6 +114,9 @@ public class Keychain
     {
         self.appleIDEmailAddress = nil
         self.appleIDPassword = nil
+        self.developerPortalSessionData = nil
+        self.developerPortalAccountData = nil
+        self.developerPortalTeamData = nil
         self.signingCertificatePrivateKey = nil
         self.signingCertificateSerialNumber = nil
     }

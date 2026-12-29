@@ -151,9 +151,33 @@ class SharedModel: ObservableObject {
     @AppStorage("AnisetteUA") var anisetteUA = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
     @AppStorage("AnisetteProvisioningServer") var anisetteProvisioningServer = ""
     var anisetteHeader: AnisetteRequestHeaders?
-    var session: Session?
-    var account: Account?
-    var team: Team?
+    @Published var session: Session? {
+        didSet { Keychain.shared.developerPortalSessionData = Self.encode(session) }
+    }
+    @Published var account: Account? {
+        didSet { Keychain.shared.developerPortalAccountData = Self.encode(account) }
+    }
+    @Published var team: Team? {
+        didSet { Keychain.shared.developerPortalTeamData = Self.encode(team) }
+    }
+
+    init() {
+        let keychain = Keychain.shared
+        session = Self.decode(Session.self, from: keychain.developerPortalSessionData)
+        account = Self.decode(Account.self, from: keychain.developerPortalAccountData)
+        team = Self.decode(Team.self, from: keychain.developerPortalTeamData)
+        isLogin = session != nil && account != nil && team != nil
+    }
+
+    private static func encode<Value: Encodable>(_ value: Value?) -> Data? {
+        guard let value else { return nil }
+        return try? JSONEncoder().encode(value)
+    }
+
+    private static func decode<Value: Decodable>(_ type: Value.Type, from data: Data?) -> Value? {
+        guard let data else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
+    }
 }
 
 class DataManager {
