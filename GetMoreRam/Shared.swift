@@ -240,14 +240,47 @@ class DataManager {
             $0.userAgent = DataManager.shared.model.anisetteUA
         }
         DataManager.shared.model.anisetteHeader = headers
+
+        func fetchProvisioningData(existingAdiBlob: Data?) async throws -> (data: AnisetteData, newAdiBlob: Data?) {
+            let maximumAttempts = 3
+            var attempt = 1
+
+            while true {
+                do {
+                    return try await manager.fetchAnisetteData(
+                        identifier: identifier,
+                        existingAdiBlob: existingAdiBlob,
+                        headers: headers
+                    )
+                } catch {
+                    guard !Task.isCancelled,
+                          attempt < maximumAttempts,
+                          let urlError = error as? URLError,
+                          [
+                            URLError.Code.networkConnectionLost,
+                            .timedOut,
+                            .cannotConnectToHost,
+                            .notConnectedToInternet
+                          ].contains(urlError.code) else {
+                        throw error
+                    }
+
+                    let delaySeconds = attempt
+                    await logger?("Anisette provisioning network error (\(urlError.code.rawValue)). Retrying in \(delaySeconds)s (attempt \(attempt + 1)/\(maximumAttempts)).\n")
+                    try await Task.sleep(nanoseconds: UInt64(delaySeconds) * 1_000_000_000)
+                    attempt += 1
+                }
+            }
+        }
+
         do {
-            result = try await manager.fetchAnisetteData(identifier: identifier, existingAdiBlob: savedBlob, headers: headers)
+            result = try await fetchProvisioningData(existingAdiBlob: savedBlob)
             
         } catch SideSign.AnisetteError.badServerResponse(_, let payload)
             where savedBlob != nil && payload.contains("-45061") && !Task.isCancelled {
             await logger?("Anisette provisioning expired. Retrying…\n")
             keychain.adiPb = nil
-            result = try await manager.fetchAnisetteData(identifier: identifier, headers: headers)
+            result = try await fetchProvisioningData(existingAdiBlob: nil)
         }
 
         guard !Task.isCancelled else { throw CancellationError() }
