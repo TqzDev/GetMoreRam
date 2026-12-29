@@ -47,10 +47,13 @@ class AppIDModel : ObservableObject, Hashable {
             )
         }
 
-        guard updatedAppID.features[.increasedMemoryLimit]?.lowercased() == "true" else {
-            throw "Apple accepted the App ID update but did not confirm Increased Memory Limit is enabled. Use Check to verify the provisioning profile."
+        guard try await check() else {
+            throw "The App ID update request completed, but the provisioning profile does not contain the Increased Memory Limit entitlement. Apple has not confirmed that the capability is enabled."
         }
-        appID = updatedAppID
+
+        var verifiedAppID = updatedAppID
+        verifiedAppID.features[.increasedMemoryLimit] = "true"
+        appID = verifiedAppID
         
         result = "\(appID)"
     }
