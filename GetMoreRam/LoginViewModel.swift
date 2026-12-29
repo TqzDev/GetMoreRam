@@ -55,6 +55,11 @@ class LoginViewModel: ObservableObject {
         logs = ""
         isLoginInProgress = true
         isAuthenticationCancellationRequested = false
+
+        // Keep the submitted credentials even when Apple rejects this attempt,
+        // so the LiveContainer login form can restore them on its next opening.
+        Keychain.shared.appleIDEmailAddress = appleID.trimmingCharacters(in: .whitespacesAndNewlines)
+        Keychain.shared.appleIDPassword = password
         
         defer {
             verificationCodeContinuation = nil
@@ -104,8 +109,6 @@ class LoginViewModel: ObservableObject {
 
             DataManager.shared.model.account = authentication.account
             DataManager.shared.model.session = authentication.session
-            Keychain.shared.appleIDEmailAddress = appleID
-            Keychain.shared.appleIDPassword = password
             logs += "Successfully fetched teams\n"
             availableTeams = teams
 
