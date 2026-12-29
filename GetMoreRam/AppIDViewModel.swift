@@ -68,6 +68,12 @@ class AppIDModel : ObservableObject, Hashable {
             return false
         }
     }
+
+    private func isSessionExpiry(_ error: Error) -> Bool {
+        let message = error.detailedDescription.lowercased()
+        return message.contains("session expired") || message.contains("unauthorized") ||
+            message.contains("authentication required") || message.contains("invalid session")
+    }
     
 }
 
