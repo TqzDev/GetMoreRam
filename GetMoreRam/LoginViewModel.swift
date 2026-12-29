@@ -82,6 +82,10 @@ class LoginViewModel: ObservableObject {
             // Apply those values only after the refresh so Apple auth uses matching headers.
             DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
             DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
+            DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID =
+                Bundle.main.bundleIdentifier ?? "com.aigch.nmsl"
+            DeveloperPortal.shared.customHeaders.grandSlam.clientAppName =
+                Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
             let authentication = try await DeveloperPortal.shared.authenticate(
                 appleID: appleID,
                 password: password,

@@ -40,10 +40,10 @@
     {
       "identity" : "sidesign",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/SideStore/SideSign.git",
+      "location" : "https://github.com/yololippy/SideSign.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "752d1ef602aa792a432ffa1e71646dc1ecf7363c"
+        "branch" : "fix/grandslam-app-headers",
+        "revision" : "963bb456041407535948aed989185cce8c129073"
       }
     },
     {

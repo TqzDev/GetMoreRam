@@ -364,9 +364,9 @@
 /* Begin XCRemoteSwiftPackageReference section */
 		4E9544CF30558D4400540EF8 /* XCRemoteSwiftPackageReference "SideSign" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/LiveContainer/SideSign.git";
+			repositoryURL = "https://github.com/yololippy/SideSign.git";
 			requirement = {
-				branch = main;
+				branch = fix/grandslam-app-headers;
 				kind = branch;
 			};
 		};
