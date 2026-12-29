@@ -95,7 +95,7 @@ class LoginViewModel: ObservableObject {
                 DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
                 DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
                 DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID =
-                    Bundle.main.bundleIdentifier ?? "com.aigch.nmsl"
+                    Bundle.main.bundleIdentifier ?? "com.tqzdev.gmr"
                 DeveloperPortal.shared.customHeaders.grandSlam.clientAppName =
                     Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
                 if attempt == 1 {

@@ -9,7 +9,6 @@ import UIKit
 
 struct AppIDEditView : View {
     @StateObject var viewModel : AppIDModel
-    @AppStorage("appTheme") private var appTheme = "light"
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -60,7 +59,7 @@ struct AppIDEditView : View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(appTheme == "black" ? Color.black : Color(uiColor: .systemGroupedBackground))
+        .background(Color(uiColor: .systemGroupedBackground))
         .alert("Error".loc, isPresented: $errorShow){
             Button("OK".loc, action: {
             })
@@ -109,13 +108,12 @@ struct AppIDEditView : View {
 struct AppIDView : View {
     @StateObject var viewModel : AppIDViewModel
     @State private var appIDsCopied = false
-    @AppStorage("appTheme") private var appTheme = "light"
     
     @State private var errorShow = false
     @State private var errorInfo = ""
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section {
                     ForEach(viewModel.appIDs, id: \.self) { appID in
@@ -156,10 +154,10 @@ struct AppIDView : View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(appTheme == "black" ? Color.black : Color(uiColor: .systemGroupedBackground))
+            .listStyle(.insetGrouped)
+            .background(Color(uiColor: .systemGroupedBackground))
         }
         .navigationTitle("App IDs".loc)
-        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     func refreshButtonClicked() async {

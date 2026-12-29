@@ -32,8 +32,12 @@ struct ContentView: View {
 
         .environmentObject(DataManager.shared.model)
         .preferredColorScheme(appTheme == "light" ? .light : .dark)
-        .tint(appTheme == "black" ? .white : .accentColor)
+        .tint(.accentColor)
+        .toolbarBackground(.visible, for: .tabBar)
         .accessibilityIdentifier("app-language-\(appLanguage)")
+        .onAppear {
+            if appTheme == "black" { appTheme = "dark" }
+        }
 
     }
     
@@ -46,7 +50,6 @@ private struct LogsView: View {
     @ObservedObject var loginViewModel: LoginViewModel
     @ObservedObject var appIDViewModel: AppIDViewModel
     @EnvironmentObject private var sharedModel: SharedModel
-    @AppStorage("appTheme") private var appTheme = "light"
     @State private var copied = false
 
     private var diagnosticReport: String {
@@ -84,14 +87,18 @@ private struct LogsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                Text(diagnosticReport)
-                    .font(.system(.footnote, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
+            Form {
+                Section("Diagnostics".loc) {
+                    Text(diagnosticReport)
+                        .font(.system(.footnote, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
+                }
             }
-            .background(appTheme == "black" ? Color.black : Color(uiColor: .systemGroupedBackground))
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Logs".loc)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

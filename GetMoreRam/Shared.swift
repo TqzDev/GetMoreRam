@@ -92,7 +92,6 @@ extension String: @retroactive LocalizedError {
         "Choose Team": "\u{e40}\u{e25}\u{e37}\u{e2d}\u{e01}\u{e17}\u{e35}\u{e21}",
         "Light": "\u{e2a}\u{e27}\u{e48}\u{e32}\u{e07}",
         "Dark": "\u{e21}\u{e37}\u{e14}",
-        "Black": "\u{e14}\u{e33}",
         "English": "\u{e2d}\u{e31}\u{e07}\u{e01}\u{e24}\u{e29}",
         "Thai": "\u{e44}\u{e17}\u{e22}",
         "Sign in": "\u{e40}\u{e02}\u{e49}\u{e32}\u{e2a}\u{e39}\u{e48}\u{e23}\u{e30}\u{e1a}\u{e1a}",

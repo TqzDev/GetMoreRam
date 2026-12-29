@@ -29,6 +29,7 @@ struct SettingsView: View {
 
 
     var body: some View {
+        NavigationStack {
         Form {
             Section {
                 if sharedModel.isLogin {
@@ -62,7 +63,6 @@ struct SettingsView: View {
                 Picker("Theme".loc, selection: $appTheme) {
                     Text("Light".loc).tag("light")
                     Text("Dark".loc).tag("dark")
-                    Text("Black".loc).tag("black")
                 }
                 Picker("Language".loc, selection: $appLanguage) {
                     Text("English".loc).tag("en")
@@ -92,8 +92,10 @@ struct SettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(appTheme == "black" ? Color.black : Color(uiColor: .systemGroupedBackground))
+        .listStyle(.insetGrouped)
+        .background(Color(uiColor: .systemGroupedBackground))
         .scrollDismissesKeyboard(.immediately)
+        .navigationTitle("Settings".loc)
         .alert("Error".loc, isPresented: $errorShow){
             Button("OK".loc, action: {
             })
@@ -133,10 +135,14 @@ struct SettingsView: View {
         .sheet(isPresented: $viewModel.teamSelectionShow) {
             teamSelectionView
         }
+        .onAppear {
+            if appTheme == "black" { appTheme = "dark" }
+        }
+        }
     }
     
     var loginModal: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section {
                     TextField("", text: $viewModel.appleID)
@@ -195,7 +201,7 @@ struct SettingsView: View {
     }
     
     var teamSelectionView: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 ForEach(Array(viewModel.availableTeams.enumerated()), id: \.offset) { _, team in
                     Button {
