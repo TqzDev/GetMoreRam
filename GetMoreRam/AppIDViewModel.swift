@@ -26,21 +26,42 @@ class AppIDModel : ObservableObject, Hashable {
     }
     
     func addIncreasedMemory() async throws {
+        try await renewSessionIfExpired()
         guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
             throw "Please Login First"
         }
 
-        try await DeveloperPortal.shared.enableIncreasedMemoryLimit(for: appID, team: team, session: session)
+        do {
+            try await DeveloperPortal.shared.enableIncreasedMemoryLimit(for: appID, team: team, session: session)
+        } catch {
+            guard isSessionExpiry(error) else { throw error }
+            try await LoginViewModel.shared.renewExpiredSession()
+            guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
+                throw "Automatic sign-in completed without a valid session."
+            }
+            try await DeveloperPortal.shared.enableIncreasedMemoryLimit(for: appID, team: team, session: session)
+        }
         
         result = "\(appID)"
     }
     
     func check() async throws -> Bool {
+        try await renewSessionIfExpired()
         guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
             throw "Please Login First"
         }
         
-        let profile = try await DeveloperPortal.shared.downloadProvisioningProfile(for: appID, team: team, session: session)
+        let profile: ProvisioningProfile
+        do {
+            profile = try await DeveloperPortal.shared.downloadProvisioningProfile(for: appID, team: team, session: session)
+        } catch {
+            guard isSessionExpiry(error) else { throw error }
+            try await LoginViewModel.shared.renewExpiredSession()
+            guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
+                throw "Automatic sign-in completed without a valid session."
+            }
+            profile = try await DeveloperPortal.shared.downloadProvisioningProfile(for: appID, team: team, session: session)
+        }
         if let iml = profile.entitlements["com.apple.developer.kernel.increased-memory-limit"] as? Bool, iml {
             return true
         } else {
@@ -55,6 +76,7 @@ class AppIDViewModel : ObservableObject {
     @Published var logs = ""
     
     func fetchAppIDs() async throws {
+        try await renewSessionIfExpired()
         guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
             throw "Please Login First"
         }
@@ -63,7 +85,18 @@ class AppIDViewModel : ObservableObject {
             logs += "Fetching App IDs for team \(team.identifier)...\n"
         }
         do {
-            let ids = try await DeveloperPortal.shared.fetchAppIDs(for: team, session: session)
+            let ids: [AppID]
+            do {
+                ids = try await DeveloperPortal.shared.fetchAppIDs(for: team, session: session)
+            } catch {
+                guard isSessionExpiry(error) else { throw error }
+                try await LoginViewModel.shared.renewExpiredSession()
+                guard let renewedTeam = DataManager.shared.model.team,
+                      let renewedSession = DataManager.shared.model.session else {
+                    throw "Automatic sign-in completed without a valid session."
+                }
+                ids = try await DeveloperPortal.shared.fetchAppIDs(for: renewedTeam, session: renewedSession)
+            }
             if ids.isEmpty {
                 throw "No App ID was found. Are you logged into the wrong account?"
             }
@@ -82,6 +115,18 @@ class AppIDViewModel : ObservableObject {
             }
             throw error
         }
+    }
+
+    private func renewSessionIfExpired() async throws {
+        if let session = DataManager.shared.model.session, session.isExpired {
+            try await LoginViewModel.shared.renewExpiredSession()
+        }
+    }
+
+    private func isSessionExpiry(_ error: Error) -> Bool {
+        let message = error.detailedDescription.lowercased()
+        return message.contains("session expired") || message.contains("unauthorized") ||
+            message.contains("authentication required") || message.contains("invalid session")
     }
 }
 

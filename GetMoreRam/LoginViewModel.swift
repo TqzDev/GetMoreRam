@@ -11,6 +11,7 @@ import AnisetteKit
 
 @MainActor
 class LoginViewModel: ObservableObject {
+    static let shared = LoginViewModel()
     @Published var appleID = ""
     @Published var password = ""
     @Published var needVerificationCode = false
@@ -48,12 +49,12 @@ class LoginViewModel: ObservableObject {
         verificationCodeContinuation?.resume(returning: .cancel)
     }
     
-    func authenticate() async throws -> Bool {
+    func authenticate(resetLogs: Bool = true) async throws -> Bool {
         if isLoginInProgress {
             return false
         }
         
-        logs = ""
+        if resetLogs { logs = "" }
         isLoginInProgress = true
         isAuthenticationCancellationRequested = false
 
@@ -162,6 +163,41 @@ class LoginViewModel: ObservableObject {
             logs += "Sign-in failed:\n\(error.detailedDescription)\n"
             throw error
         }
+    }
+
+    /// Re-authenticate with credentials already kept in Keychain when the
+    /// in-memory Developer Portal session expires. Keep the selected team.
+    func renewExpiredSession() async throws {
+        guard let oldTeamID = DataManager.shared.model.team?.identifier else {
+            throw "Cannot renew session because no team is selected."
+        }
+        guard let savedEmail = Keychain.shared.appleIDEmailAddress,
+              let savedPassword = Keychain.shared.appleIDPassword,
+              !savedEmail.isEmpty, !savedPassword.isEmpty else {
+            throw "Session expired. Sign in again to continue."
+        }
+
+        logs += "Session expired. Signing in again automatically…\n"
+        appleID = savedEmail
+        password = savedPassword
+        loginModalShow = true
+        let signedIn: Bool
+        do {
+            signedIn = try await authenticate(resetLogs: false)
+        } catch {
+            loginModalShow = false
+            throw error
+        }
+        guard signedIn,
+              let renewedTeam = availableTeams.first(where: { $0.identifier == oldTeamID }) else {
+            loginModalShow = false
+            throw "Session renewed, but the previously selected team is no longer available. Choose a team in Settings."
+        }
+        DataManager.shared.model.team = renewedTeam
+        DataManager.shared.model.isLogin = true
+        availableTeams = []
+        loginModalShow = false
+        logs += "Session renewed automatically.\n"
     }
 
     private func respondToVerification(_ request: TwoFactorRequest) async -> TwoFactorResponse {

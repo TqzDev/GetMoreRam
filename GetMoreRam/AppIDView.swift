@@ -107,7 +107,6 @@ struct AppIDEditView : View {
 
 struct AppIDView : View {
     @StateObject var viewModel : AppIDViewModel
-    @State private var appIDsCopied = false
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -133,26 +132,13 @@ struct AppIDView : View {
                     }
                 }
             }
-            .alert("Error", isPresented: $errorShow){
+            .alert("Error".loc, isPresented: $errorShow){
                 Button("OK".loc, action: {
                 })
             } message: {
                 Text(errorInfo)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        UIPasteboard.general.string = viewModel.appIDs.map(\.bundleID).joined(separator: "\n")
-                        appIDsCopied = true
-                    } label: {
-                        Label(appIDsCopied ? "Copied App IDs".loc : "Copy App IDs".loc,
-                              systemImage: appIDsCopied ? "checkmark" : "doc.on.doc")
-                            .labelStyle(.iconOnly)
-                    }
-                    .disabled(viewModel.appIDs.isEmpty)
-                    .accessibilityLabel(appIDsCopied ? "Copied App IDs".loc : "Copy App IDs".loc)
-                }
-            }
+            .navigationBarTitleDisplayMode(.large)
             .scrollContentBackground(.hidden)
             .listStyle(.insetGrouped)
             .background(Color(uiColor: .systemGroupedBackground))

@@ -10,7 +10,7 @@ import UIKit
 
 struct ContentView: View {
     @StateObject private var appIDViewModel = AppIDViewModel()
-    @StateObject private var loginViewModel = LoginViewModel()
+    @StateObject private var loginViewModel = LoginViewModel.shared
     @AppStorage("appTheme") private var appTheme = "light"
     @AppStorage("appLanguage") private var appLanguage = "en"
 
@@ -61,27 +61,27 @@ private struct LogsView: View {
         let appIDs = appIDViewModel.appIDs.map { "- \($0.bundleID)" }.joined(separator: "\n")
 
         return [
-            "Get More Ram diagnostics",
-            "App: \(appName)",
-            "Bundle ID: \(bundleID)",
-            "iOS: \(UIDevice.current.systemVersion)",
-            "Apple ID: \(maskedAppleID)",
-            "Team ID: \(sharedModel.team?.identifier ?? "Not signed in")",
+            "Get More Ram diagnostics".loc,
+            "App:".loc + " \(appName)",
+            "Bundle ID:".loc + " \(bundleID)",
+            "iOS:".loc + " \(UIDevice.current.systemVersion)",
+            "Apple ID:".loc + " \(maskedAppleID)",
+            "Team ID:".loc + " \(sharedModel.team?.identifier ?? "Not signed in".loc)",
             "",
-            "App IDs (\(appIDViewModel.appIDs.count))",
-            appIDs.isEmpty ? "(none loaded)" : appIDs,
+            "App IDs".loc + " (\(appIDViewModel.appIDs.count))",
+            appIDs.isEmpty ? "(none loaded)".loc : appIDs,
             "",
-            "Settings",
-            "Anisette server: \(sanitizedServerURL(sharedModel.anisetteServerURL))",
-            "Anisette client info: \(sharedModel.anisetteClientInfo)",
-            "Anisette user agent: \(sharedModel.anisetteUA)",
-            "GrandSlam app name: \(appName)",
-            "GrandSlam bundle ID: \(bundleID)",
+            "Settings".loc,
+            "Anisette server:".loc + " \(sanitizedServerURL(sharedModel.anisetteServerURL))",
+            "Anisette client info:".loc + " \(sharedModel.anisetteClientInfo)",
+            "Anisette user agent:".loc + " \(sharedModel.anisetteUA)",
+            "GrandSlam app name:".loc + " \(appName)",
+            "GrandSlam bundle ID:".loc + " \(bundleID)",
             "",
-            "Logs",
-            loginViewModel.logs.isEmpty ? "(no sign-in logs yet)" : loginViewModel.logs,
-            "App ID activity",
-            appIDViewModel.logs.isEmpty ? "(no App ID activity yet)" : appIDViewModel.logs
+            "Logs".loc,
+            loginViewModel.logs.isEmpty ? "(no sign-in logs yet)".loc : loginViewModel.logs,
+            "App ID activity".loc,
+            appIDViewModel.logs.isEmpty ? "(no App ID activity yet)".loc : appIDViewModel.logs
         ].joined(separator: "\n")
     }
 
