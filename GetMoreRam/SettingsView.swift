@@ -462,7 +462,10 @@ struct SettingsView: View {
                     NSLocalizedDescriptionKey: "Anisette server response is missing client_info or user_agent."
                 ])
             }
-            json = ["client_info": clientInfo, "user_agent": userAgent]
+            json = [
+                "client_info": DataManager.normalizedAnisetteClientInfo(clientInfo),
+                "user_agent": userAgent
+            ]
             
         } catch {
             errorInfo = error.localizedDescription

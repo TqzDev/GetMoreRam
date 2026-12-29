@@ -96,6 +96,13 @@ class SharedModel: ObservableObject {
 class DataManager {
     static let shared = DataManager()
     let model = SharedModel()
+
+    /// Apple sign-in rejects the newer `macOS;` platform token in some
+    /// LiveContainer/SideStore environments. Keep the server's other fields,
+    /// but send the legacy spelling accepted by Apple's authentication API.
+    static func normalizedAnisetteClientInfo(_ value: String) -> String {
+        value.replacingOccurrences(of: "macOS;", with: "Mac OS X;")
+    }
     
     public static func fetchAnisetteData(logger: (((String) async->Void))? = nil ) async throws -> AnisetteData {
         let server = DataManager.shared.model.anisetteServerURL.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -127,8 +134,12 @@ class DataManager {
                 NSLocalizedDescriptionKey: "Anisette server returned invalid client_info or user_agent values."
             ])
         }
-        DataManager.shared.model.anisetteClientInfo = clientInfo
+        let compatibleClientInfo = normalizedAnisetteClientInfo(clientInfo)
+        DataManager.shared.model.anisetteClientInfo = compatibleClientInfo
         DataManager.shared.model.anisetteUA = userAgent
+        if compatibleClientInfo != clientInfo {
+            await logger?("Adjusted Anisette client info for Apple sign-in compatibility.\n")
+        }
         await logger?("Fetched current Anisette client info\n")
 
         let keychain = Keychain.shared
