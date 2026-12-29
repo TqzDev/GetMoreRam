@@ -38,15 +38,6 @@
       }
     },
     {
-      "identity" : "sidesign",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/yololippy/SideSign.git",
-      "state" : {
-        "branch" : "fix/grandslam-app-headers",
-        "revision" : "963bb456041407535948aed989185cce8c129073"
-      }
-    },
-    {
       "identity" : "swift-asn1",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-asn1.git",
