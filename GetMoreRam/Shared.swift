@@ -97,11 +97,21 @@ class DataManager {
     static let shared = DataManager()
     let model = SharedModel()
 
-    /// Apple sign-in rejects the newer `macOS;` platform token in some
-    /// LiveContainer/SideStore environments. Keep the server's other fields,
-    /// but send the legacy spelling accepted by Apple's authentication API.
-    static func normalizedAnisetteClientInfo(_ value: String) -> String {
-        value.replacingOccurrences(of: "macOS;", with: "Mac OS X;")
+    // Public Anisette servers may return a client profile whose OS build and
+    // CFNetwork version do not agree. Apple has recently rejected those profiles
+    // with GrandSlam -29004. This profile is a currently accepted AuthKit identity.
+    static let appleSignInClientInfo = "<MacBookPro17,1> <Mac OS X;26.2.2;25C56> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+    static let appleSignInUserAgent = "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
+
+    /// Normalize public Anisette server profiles to a known compatible AuthKit
+    /// profile. The returned server profile can combine an OS version and build
+    /// number that Apple rejects at the initial GrandSlam request.
+    static func normalizedAnisetteClientInfo(_: String) -> String {
+        return appleSignInClientInfo
+    }
+
+    static func normalizedAnisetteUserAgent(_: String) -> String {
+        return appleSignInUserAgent
     }
     
     public static func fetchAnisetteData(logger: (((String) async->Void))? = nil ) async throws -> AnisetteData {
@@ -140,10 +150,11 @@ class DataManager {
             ])
         }
         let compatibleClientInfo = normalizedAnisetteClientInfo(clientInfo)
+        let compatibleUserAgent = normalizedAnisetteUserAgent(userAgent)
         DataManager.shared.model.anisetteClientInfo = compatibleClientInfo
-        DataManager.shared.model.anisetteUA = userAgent
-        if compatibleClientInfo != clientInfo {
-            await logger?("Adjusted Anisette client info for Apple sign-in compatibility.\n")
+        DataManager.shared.model.anisetteUA = compatibleUserAgent
+        if compatibleClientInfo != clientInfo || compatibleUserAgent != userAgent {
+            await logger?("Using the compatible AuthKit client profile for Apple sign-in.\n")
         }
         await logger?("Fetched current Anisette client info\n")
 

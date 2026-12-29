@@ -79,33 +79,61 @@ class LoginViewModel: ObservableObject {
         }
 
         do {
-            let anisetteData = try await DataManager.fetchAnisetteData { msg in
-                await MainActor.run {
-                    self.logs += msg
+            // Current public Anisette identities can be rejected by Apple's
+            // environment gate. Reprovision a fresh identity and retry only that
+            // specific pre-password error; other errors are returned immediately.
+            let maximumIdentityAttempts = 20
+            var authenticatedSession: AuthSession?
+            for attempt in 1...maximumIdentityAttempts {
+                var anisetteData = try await DataManager.fetchAnisetteData { msg in
+                    await MainActor.run {
+                        self.logs += msg
+                    }
+                }
+                anisetteData.clientInfo = DataManager.shared.model.anisetteClientInfo
+                anisetteData.userAgent = DataManager.shared.model.anisetteUA
+                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
+                DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
+                DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID =
+                    Bundle.main.bundleIdentifier ?? "com.aigch.nmsl"
+                DeveloperPortal.shared.customHeaders.grandSlam.clientAppName =
+                    Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
+                if attempt == 1 {
+                    logs += "GrandSlam app name: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
+                    logs += "GrandSlam bundle ID: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
+                    logs += "Anisette client info: \(DataManager.shared.model.anisetteClientInfo)\n"
+                    logs += "Anisette user agent: \(DataManager.shared.model.anisetteUA)\n"
+                }
+
+                do {
+                    authenticatedSession = try await DeveloperPortal.shared.authenticate(
+                        appleID: appleID,
+                        password: password,
+                        anisetteData: anisetteData,
+                        xcodeVersion: "26.0",
+                        verificationHandler: { [weak self] request in
+                            guard let self else { return .cancel }
+                            return await self.respondToVerification(request)
+                        }
+                    )
+                    break
+                } catch let error as ServerError {
+                    guard case .underlyingError(code: -29004, _) = error,
+                          attempt < maximumIdentityAttempts,
+                          !isAuthenticationCancellationRequested else {
+                        throw error
+                    }
+                    logs += "Apple rejected this Anisette identity before checking the password. Creating a fresh identity (retry \(attempt + 1)/\(maximumIdentityAttempts)).\n"
+                    Keychain.shared.identifier = nil
+                    Keychain.shared.adiPb = nil
                 }
             }
-            // fetchAnisetteData refreshes the selected server's client info and user agent.
-            // Apply those values only after the refresh so Apple auth uses matching headers.
-            DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
-            DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
-            DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID =
-                Bundle.main.bundleIdentifier ?? "com.aigch.nmsl"
-            DeveloperPortal.shared.customHeaders.grandSlam.clientAppName =
-                Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
-            logs += "GrandSlam app name: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
-            logs += "GrandSlam bundle ID: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
-            logs += "Anisette client info: \(DataManager.shared.model.anisetteClientInfo)\n"
-            logs += "Anisette user agent: \(DataManager.shared.model.anisetteUA)\n"
-            let authentication = try await DeveloperPortal.shared.authenticate(
-                appleID: appleID,
-                password: password,
-                anisetteData: anisetteData,
-                xcodeVersion: "26.0",
-                verificationHandler: { [weak self] request in
-                    guard let self else { return .cancel }
-                    return await self.respondToVerification(request)
-                }
-            )
+
+            guard let authentication = authenticatedSession else {
+                throw DeveloperPortalError.authenticationHandshakeFailed(
+                    cause: "Apple rejected all fresh Anisette identities. Try another Anisette server and sign in again."
+                )
+            }
 
             guard !isAuthenticationCancellationRequested else {
                 throw CancellationError()
