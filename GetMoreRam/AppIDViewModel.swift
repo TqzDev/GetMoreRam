@@ -70,8 +70,13 @@ class AppIDModel : ObservableObject, Hashable {
     }
 
     private func isSessionExpiry(_ error: Error) -> Bool {
+        if let serverError = error as? ServerError,
+           case .underlyingError(code: 1100, _) = serverError {
+            return true
+        }
         let message = error.detailedDescription.lowercased()
-        return message.contains("session expired") || message.contains("unauthorized") ||
+        return message.contains("session expired") || message.contains("session has expired") ||
+            message.contains("unauthorized") ||
             message.contains("authentication required") || message.contains("invalid session")
     }
 
@@ -136,8 +141,13 @@ class AppIDViewModel : ObservableObject {
     }
 
     private func isSessionExpiry(_ error: Error) -> Bool {
+        if let serverError = error as? ServerError,
+           case .underlyingError(code: 1100, _) = serverError {
+            return true
+        }
         let message = error.detailedDescription.lowercased()
-        return message.contains("session expired") || message.contains("unauthorized") ||
+        return message.contains("session expired") || message.contains("session has expired") ||
+            message.contains("unauthorized") ||
             message.contains("authentication required") || message.contains("invalid session")
     }
 }
