@@ -51,24 +51,24 @@ class AppIDModel : ObservableObject, Hashable {
             throw "Please Login First"
         }
 
-        let ids: [AppID]
+        let profile: ProvisioningProfile
         do {
-            ids = try await DeveloperPortal.shared.fetchAppIDs(for: team, session: session)
+            profile = try await DeveloperPortal.shared.downloadProvisioningProfile(for: appID, team: team, session: session)
         } catch {
             guard isSessionExpiry(error) else { throw error }
             try await LoginViewModel.shared.renewExpiredSession()
             guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
                 throw "Automatic sign-in completed without a valid session."
             }
-            ids = try await DeveloperPortal.shared.fetchAppIDs(for: team, session: session)
+            profile = try await DeveloperPortal.shared.downloadProvisioningProfile(for: appID, team: team, session: session)
         }
 
-        guard let refreshed = ids.first(where: { $0.identifier == appID.identifier }) else {
-            throw "Apple did not return this App ID while checking Increased Memory Limit."
+        guard profile.bundleIdentifier == appID.bundleIdentifier else {
+            throw "Apple returned a provisioning profile for a different App ID."
         }
-        appID = refreshed
-        result = "\(refreshed)"
-        return refreshed.features[.increasedMemoryLimit]?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "true"
+        let hasIncreasedMemoryLimit = profile.entitlements["com.apple.developer.kernel.increased-memory-limit"] as? Bool == true
+        result = "\(appID)\nProvisioning profile: \(profile.name)\nEntitlement com.apple.developer.kernel.increased-memory-limit: \(hasIncreasedMemoryLimit ? "true" : "false or missing")"
+        return hasIncreasedMemoryLimit
     }
 
     private func isSessionExpiry(_ error: Error) -> Bool {
