@@ -74,6 +74,12 @@ class AppIDModel : ObservableObject, Hashable {
         return message.contains("session expired") || message.contains("unauthorized") ||
             message.contains("authentication required") || message.contains("invalid session")
     }
+
+    private func renewSessionIfExpired() async throws {
+        if let session = DataManager.shared.model.session, session.isExpired {
+            try await LoginViewModel.shared.renewExpiredSession()
+        }
+    }
     
 }
 
