@@ -63,8 +63,6 @@ class LoginViewModel: ObservableObject {
         
         defer {
             verificationCodeContinuation = nil
-            appleID = ""
-            password = ""
             needVerificationCode = false
             verificationCode = ""
             isLoginInProgress = false
