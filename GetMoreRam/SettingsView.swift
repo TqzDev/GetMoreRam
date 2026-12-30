@@ -33,7 +33,7 @@ struct SettingsView: View {
         Form {
             Section {
                 GradientTabHeader(title: "Settings".loc, systemImage: "gearshape.fill")
-                    .listRowInsets(EdgeInsets())
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                     .listRowBackground(Color.clear)
             }
             Section {

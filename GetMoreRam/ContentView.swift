@@ -18,8 +18,8 @@ struct GradientTabHeader: View {
             Image(systemName: systemImage)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(.white.opacity(0.20), in: RoundedRectangle(cornerRadius: 14))
+                .frame(width: 46, height: 46)
+                .background(.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
             Text(title)
                 .font(.title2.weight(.bold))
@@ -37,11 +37,11 @@ struct GradientTabHeader: View {
                     .background(.white.opacity(0.18), in: Capsule())
             }
         }
-        .padding(18)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             LinearGradient(
-                colors: [Color.blue, Color.purple, Color.pink.opacity(0.88)],
+                colors: [Color(red: 0.18, green: 0.42, blue: 0.96), Color(red: 0.42, green: 0.32, blue: 0.91), Color(red: 0.78, green: 0.32, blue: 0.72)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             ),
@@ -51,7 +51,7 @@ struct GradientTabHeader: View {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .stroke(.white.opacity(0.20), lineWidth: 1)
         }
-        .shadow(color: Color.purple.opacity(0.18), radius: 14, x: 0, y: 7)
+        .shadow(color: Color.purple.opacity(0.16), radius: 16, x: 0, y: 8)
         .accessibilityElement(children: .combine)
     }
 }
@@ -161,7 +161,7 @@ private struct LogsView: View {
             Form {
                 Section {
                     GradientTabHeader(title: "Logs".loc, systemImage: "text.alignleft")
-                        .listRowInsets(EdgeInsets())
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
                 }
                 Section("Diagnostics".loc) {

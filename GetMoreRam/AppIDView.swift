@@ -114,14 +114,18 @@ struct AppIDView : View {
     
     var body: some View {
         NavigationStack {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+            Form {
+                Section {
                     GradientTabHeader(
                         title: "App IDs".loc,
                         systemImage: "square.stack.3d.up.fill",
                         trailingText: "\(viewModel.appIDs.count)"
                     )
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+                }
 
+                Section {
                     ForEach(viewModel.appIDs, id: \.self) { appID in
                         NavigationLink {
                             AppIDEditView(viewModel: appID)
@@ -165,11 +169,12 @@ struct AppIDView : View {
                         }
                         .buttonStyle(.plain)
                     }
+                } header: {
+                    Text("App IDs".loc)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 18)
-                .padding(.bottom, 24)
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
             .alert("Error".loc, isPresented: $errorShow){
                 Button("OK".loc, action: {
                 })
