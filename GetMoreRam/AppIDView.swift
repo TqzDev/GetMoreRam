@@ -116,18 +116,11 @@ struct AppIDView : View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("App IDs".loc)
-                            .font(.title2.weight(.bold))
-                        Spacer()
-                        Text("\(viewModel.appIDs.count)")
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(.quaternary, in: Capsule())
-                    }
-                    .padding(.bottom, 2)
+                    GradientTabHeader(
+                        title: "App IDs".loc,
+                        systemImage: "square.stack.3d.up.fill",
+                        trailingText: "\(viewModel.appIDs.count)"
+                    )
 
                     ForEach(viewModel.appIDs, id: \.self) { appID in
                         NavigationLink {
@@ -158,7 +151,16 @@ struct AppIDView : View {
                             }
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+                            .background {
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                                    .overlay(alignment: .leading) {
+                                        RoundedRectangle(cornerRadius: 3)
+                                            .fill(LinearGradient(colors: [.blue, .purple, .pink], startPoint: .top, endPoint: .bottom))
+                                            .frame(width: 4)
+                                            .padding(.vertical, 14)
+                                    }
+                            }
                             .contentShape(RoundedRectangle(cornerRadius: 18))
                         }
                         .buttonStyle(.plain)

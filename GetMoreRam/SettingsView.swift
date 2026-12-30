@@ -32,6 +32,11 @@ struct SettingsView: View {
         NavigationStack {
         Form {
             Section {
+                GradientTabHeader(title: "Settings".loc, systemImage: "gearshape.fill")
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+            Section {
                 if sharedModel.isLogin {
                     HStack {
                         Text("Email".loc)

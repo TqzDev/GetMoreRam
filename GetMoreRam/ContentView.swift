@@ -8,6 +8,54 @@
 import SwiftUI
 import UIKit
 
+struct GradientTabHeader: View {
+    let title: String
+    let systemImage: String
+    var trailingText: String? = nil
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: systemImage)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(.white.opacity(0.20), in: RoundedRectangle(cornerRadius: 14))
+
+            Text(title)
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+
+            Spacer(minLength: 8)
+
+            if let trailingText {
+                Text(trailingText)
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 6)
+                    .background(.white.opacity(0.18), in: Capsule())
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            LinearGradient(
+                colors: [Color.blue, Color.purple, Color.pink.opacity(0.88)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(.white.opacity(0.20), lineWidth: 1)
+        }
+        .shadow(color: Color.purple.opacity(0.18), radius: 14, x: 0, y: 7)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct ContentView: View {
     @StateObject private var appIDViewModel = AppIDViewModel()
     @StateObject private var loginViewModel = LoginViewModel.shared
@@ -111,6 +159,11 @@ private struct LogsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    GradientTabHeader(title: "Logs".loc, systemImage: "text.alignleft")
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
                 Section("Diagnostics".loc) {
                     Text(diagnosticReport)
                         .font(.system(.footnote, design: .monospaced))
