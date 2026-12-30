@@ -9,6 +9,21 @@ import SwiftUI
 import UniformTypeIdentifiers
 import SideSign
 
+private struct SettingsCardHeader: View {
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: systemImage)
+                .foregroundStyle(Color.accentColor)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+        }
+    }
+}
+
 struct SettingsView: View {
 
     @State var email = ""
@@ -59,7 +74,7 @@ struct SettingsView: View {
                     .disabled(viewModel.isLoginInProgress)
                 }
             } header: {
-                Text("Account".loc)
+                SettingsCardHeader(title: "Account".loc, systemImage: "person.crop.circle")
             } footer: {
                 Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.".loc)
             }
@@ -74,7 +89,7 @@ struct SettingsView: View {
                     Text("Thai".loc).tag("th")
                 }
             } header: {
-                Text("Appearance".loc)
+                SettingsCardHeader(title: "Appearance".loc, systemImage: "circle.lefthalf.filled")
             }
 
             Section {
@@ -85,7 +100,7 @@ struct SettingsView: View {
                     Task { await fetchClientInfo() }
                 }
             } header: {
-                Text("Anisette Server Settings".loc)
+                SettingsCardHeader(title: "Anisette Server Settings".loc, systemImage: "server.rack")
             }
 
             Section {
@@ -93,7 +108,7 @@ struct SettingsView: View {
                     cleanUp()
                 }
             } header: {
-                Text("Maintenance".loc)
+                SettingsCardHeader(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver")
             }
         }
         .scrollContentBackground(.hidden)
@@ -168,7 +183,7 @@ struct SettingsView: View {
                         .disabled(continueButtonDisabled)
                     }
                 } header: {
-                    Text("Account".loc)
+                    SettingsCardHeader(title: "Account".loc, systemImage: "person.crop.circle")
                 }
                 if viewModel.needVerificationCode {
                     Section {
@@ -181,14 +196,14 @@ struct SettingsView: View {
                         }
                         .disabled(continueButtonDisabled)
                     } header: {
-                        Text("Verification Code".loc)
+                        SettingsCardHeader(title: "Verification Code".loc, systemImage: "number")
                     }
                 }
                 Section {
                     Text(viewModel.logs)
                         .font(.system(.subheadline, design: .monospaced))
                 } header: {
-                    Text("Debugging".loc)
+                    SettingsCardHeader(title: "Debugging".loc, systemImage: "ladybug")
                 }
             }
             .listStyle(.insetGrouped)

@@ -170,6 +170,8 @@ private struct LogsView: View {
                 } header: {
                     HStack {
                         Text("Diagnostics".loc)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
                         Spacer()
                         Button {
                             UIPasteboard.general.string = diagnosticReport

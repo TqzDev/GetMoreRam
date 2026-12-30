@@ -163,6 +163,8 @@ struct AppIDView : View {
                 } header: {
                     HStack {
                         Text("App IDs".loc)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
                         Spacer()
                         Button {
                             Task { await refreshButtonClicked() }
