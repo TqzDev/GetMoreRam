@@ -1,11 +1,10 @@
-name: Initial
-run-name: ${{ github.event_name == 'workflow_dispatch' && 'Initial 1.0.0' || 'Initial 1.0.1' }}
+name: Stable
+run-name: '1.0'
 
 on:
   push:
     branches:
       - main
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -68,7 +67,7 @@ jobs:
           path: GetMoreRam.ipa
 
   release:
-    name: Publish Initial 1.0.1 release
+    name: Publish 1.0 release
     runs-on: ubuntu-latest
     needs: [build, package]
     steps:
@@ -83,13 +82,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            tag="v1.0.0"
-            release_name="Initial 1.0.0"
-          else
-            tag="v1.0.1"
-            release_name="Initial 1.0.1"
-          fi
+          tag="v1.0"
+          release_name="1.0"
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "$release_name" --notes "$release_name build from the main branch." --target "$GITHUB_SHA" || gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null
           fi
