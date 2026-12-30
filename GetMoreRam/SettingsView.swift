@@ -152,35 +152,38 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("", text: $viewModel.appleID)
+                    TextField("Apple ID".loc, text: $viewModel.appleID)
+                        .textContentType(.username)
                         .keyboardType(.emailAddress)
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
                         .disabled(viewModel.isLoginInProgress)
-                } header: {
-                    Text("Apple ID".loc)
-                }
-                Section {
-                    SecureField("", text: $viewModel.password)
+                    SecureField("Password".loc, text: $viewModel.password)
+                        .textContentType(.password)
                         .disabled(viewModel.isLoginInProgress)
+                    if !viewModel.needVerificationCode {
+                        Button("Continue".loc) {
+                            Task { await loginButtonClicked() }
+                        }
+                        .disabled(continueButtonDisabled)
+                    }
                 } header: {
-                    Text("Password".loc)
+                    Text("Account".loc)
                 }
                 if viewModel.needVerificationCode {
                     Section {
                         TextField("", text: $viewModel.verificationCode)
+                            .keyboardType(.numberPad)
+                            .textContentType(.oneTimeCode)
                             .disabled(viewModel.isVerificationCodeSubmitting)
+                        Button("Continue".loc) {
+                            Task { await loginButtonClicked() }
+                        }
+                        .disabled(continueButtonDisabled)
                     } header: {
                         Text("Verification Code".loc)
                     }
                 }
-                Section {
-                    Button("Continue".loc) {
-                        Task{ await loginButtonClicked() }
-                    }
-                    .disabled(continueButtonDisabled)
-                }
-                
                 Section {
                     Text(viewModel.logs)
                         .font(.system(.subheadline, design: .monospaced))
@@ -188,6 +191,9 @@ struct SettingsView: View {
                     Text("Debugging".loc)
                 }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Sign in".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
