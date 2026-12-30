@@ -1,9 +1,11 @@
-name: Initial 1.0.1
+name: Initial
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Initial 1.0.0' || 'Initial 1.0.1' }}
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -79,4 +81,16 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v1.0.1 archive.xcarchive.tar GetMoreRam.ipa --repo "$GITHUB_REPOSITORY" --title "Initial 1.0.1" --notes "Initial 1.0.1 build from the main branch." --target "$GITHUB_SHA"
+        shell: bash
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="v1.0.0"
+            release_name="Initial 1.0.0"
+          else
+            tag="v1.0.1"
+            release_name="Initial 1.0.1"
+          fi
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "$release_name" --notes "$release_name build from the main branch." --target "$GITHUB_SHA" || gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null
+          fi
+          gh release upload "$tag" archive.xcarchive.tar GetMoreRam.ipa --repo "$GITHUB_REPOSITORY" --clobber
