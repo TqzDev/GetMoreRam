@@ -149,21 +149,12 @@ struct AppIDView : View {
                                         .textSelection(.enabled)
                                 }
                                 Spacer(minLength: 8)
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.tertiary)
                             }
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background {
                                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                                     .fill(Color(uiColor: .secondarySystemGroupedBackground))
-                                    .overlay(alignment: .leading) {
-                                        RoundedRectangle(cornerRadius: 3)
-                                            .fill(Color.accentColor)
-                                            .frame(width: 4)
-                                            .padding(.vertical, 14)
-                                    }
                             }
                             .contentShape(RoundedRectangle(cornerRadius: 18))
                         }
