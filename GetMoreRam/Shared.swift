@@ -68,7 +68,7 @@ extension String: @retroactive LocalizedError {
     }
 
     private static var thaiTranslations: [String: String] { [
-        "App IDs": "App ID",
+        "App IDs": "App IDs",
         "Settings": "\u{e01}\u{e32}\u{e23}\u{e15}\u{e31}\u{e49}\u{e07}\u{e04}\u{e48}\u{e32}",
         "Logs": "\u{e1a}\u{e31}\u{e19}\u{e17}\u{e36}\u{e01}",
         "Refresh": "\u{e23}\u{e35}\u{e40}\u{e1f}\u{e23}\u{e0a}",

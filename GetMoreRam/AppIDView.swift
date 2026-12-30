@@ -110,27 +110,63 @@ struct AppIDView : View {
     
     @State private var errorShow = false
     @State private var errorInfo = ""
+    @State private var isRefreshing = false
     
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("App IDs".loc)
+                            .font(.title2.weight(.bold))
+                        Spacer()
+                        Text("\(viewModel.appIDs.count)")
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(.quaternary, in: Capsule())
+                    }
+                    .padding(.bottom, 2)
+
                     ForEach(viewModel.appIDs, id: \.self) { appID in
                         NavigationLink {
                             AppIDEditView(viewModel: appID)
                         } label: {
-                            Text(appID.bundleID)
+                            HStack(spacing: 14) {
+                                Image(systemName: "app.badge")
+                                    .font(.title3.weight(.semibold))
+                                    .foregroundStyle(.tint)
+                                    .frame(width: 42, height: 42)
+                                    .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(appID.appID.name.isEmpty ? appID.bundleID : appID.appID.name)
+                                        .font(.headline)
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Text(appID.bundleID)
+                                        .font(.footnote.monospaced())
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(2)
+                                        .textSelection(.enabled)
+                                }
+                                Spacer(minLength: 8)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+                            .contentShape(RoundedRectangle(cornerRadius: 18))
                         }
-                    }
-                } header: {
-                    Text("App IDs".loc)
-                }
-                
-                Section {
-                    Button("Refresh".loc) {
-                        Task { await refreshButtonClicked() }
+                        .buttonStyle(.plain)
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 18)
+                .padding(.bottom, 24)
             }
             .alert("Error".loc, isPresented: $errorShow){
                 Button("OK".loc, action: {
@@ -138,15 +174,31 @@ struct AppIDView : View {
             } message: {
                 Text(errorInfo)
             }
-            .navigationBarTitleDisplayMode(.large)
-            .scrollContentBackground(.hidden)
-            .listStyle(.insetGrouped)
+            .navigationBarTitleDisplayMode(.inline)
             .background(Color(uiColor: .systemGroupedBackground))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Task { await refreshButtonClicked() }
+                    } label: {
+                        if isRefreshing {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                    }
+                    .disabled(isRefreshing)
+                    .accessibilityLabel("Refresh".loc)
+                }
+            }
         }
         .navigationTitle("App IDs".loc)
     }
     
     func refreshButtonClicked() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
         do {
             try await viewModel.fetchAppIDs()
         } catch {
