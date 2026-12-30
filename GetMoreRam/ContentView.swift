@@ -160,33 +160,38 @@ private struct LogsView: View {
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
                 }
-                Section("Diagnostics".loc) {
+                Section {
                     Text(diagnosticReport)
                         .font(.system(.footnote, design: .monospaced))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 4)
+                } header: {
+                    HStack {
+                        Text("Diagnostics".loc)
+                        Spacer()
+                        Button {
+                            UIPasteboard.general.string = diagnosticReport
+                            copied = true
+                            Task { @MainActor in
+                                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                                copied = false
+                            }
+                        } label: {
+                            Label(copied ? "Copied".loc : "Copy".loc,
+                                  systemImage: copied ? "checkmark" : "doc.on.doc")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color.accentColor.opacity(0.10), in: Capsule())
+                        }
+                    }
                 }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        UIPasteboard.general.string = diagnosticReport
-                        copied = true
-                        Task { @MainActor in
-                            try? await Task.sleep(nanoseconds: 1_500_000_000)
-                            copied = false
-                        }
-                    } label: {
-                        Label(copied ? "Copied".loc : "Copy".loc,
-                              systemImage: copied ? "checkmark" : "doc.on.doc")
-                    }
-                }
-            }
         }
     }
 

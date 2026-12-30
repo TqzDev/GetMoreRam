@@ -170,7 +170,26 @@ struct AppIDView : View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("App IDs".loc)
+                    HStack {
+                        Text("App IDs".loc)
+                        Spacer()
+                        Button {
+                            Task { await refreshButtonClicked() }
+                        } label: {
+                            Group {
+                                if isRefreshing {
+                                    ProgressView()
+                                } else {
+                                    Label("Refresh".loc, systemImage: "arrow.clockwise")
+                                }
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.accentColor.opacity(0.10), in: Capsule())
+                        }
+                        .disabled(isRefreshing)
+                    }
                 }
             }
             .listStyle(.insetGrouped)
@@ -183,21 +202,6 @@ struct AppIDView : View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .background(Color(uiColor: .systemGroupedBackground))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        Task { await refreshButtonClicked() }
-                    } label: {
-                        if isRefreshing {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "arrow.clockwise")
-                        }
-                    }
-                    .disabled(isRefreshing)
-                    .accessibilityLabel("Refresh".loc)
-                }
-            }
         }
         .navigationTitle("")
     }
