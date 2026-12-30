@@ -126,6 +126,17 @@ struct AppIDView : View {
                 }
 
                 Section {
+                    ModernSectionHeader(
+                        title: "App IDs".loc,
+                        actionTitle: "Refresh".loc,
+                        systemImage: "arrow.clockwise",
+                        isBusy: isRefreshing
+                    ) {
+                        Task { await refreshButtonClicked() }
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+
                     ForEach(viewModel.appIDs, id: \.self) { appID in
                         NavigationLink {
                             AppIDEditView(viewModel: appID)
@@ -159,27 +170,6 @@ struct AppIDView : View {
                             .contentShape(RoundedRectangle(cornerRadius: 18))
                         }
                         .buttonStyle(.plain)
-                    }
-                } header: {
-                    HStack {
-                        Text("App IDs".loc)
-                        Spacer()
-                        Button {
-                            Task { await refreshButtonClicked() }
-                        } label: {
-                            Group {
-                                if isRefreshing {
-                                    ProgressView()
-                                } else {
-                                    Label("Refresh".loc, systemImage: "arrow.clockwise")
-                                }
-                            }
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.accentColor.opacity(0.10), in: Capsule())
-                        }
-                        .disabled(isRefreshing)
                     }
                 }
             }
