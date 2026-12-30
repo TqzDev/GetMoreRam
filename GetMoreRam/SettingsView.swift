@@ -9,12 +9,29 @@ import SwiftUI
 import UniformTypeIdentifiers
 import SideSign
 
+private struct SettingsCardHeader: View {
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: systemImage)
+                .foregroundStyle(Color.accentColor)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+        }
+    }
+}
+
 struct SettingsView: View {
 
     @State var email = ""
     @State var teamId = ""
     @StateObject var viewModel : LoginViewModel
     @EnvironmentObject private var sharedModel : SharedModel
+    @AppStorage("appTheme") private var appTheme = "light"
+    @AppStorage("appLanguage") private var appLanguage = "en"
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -27,70 +44,91 @@ struct SettingsView: View {
 
 
     var body: some View {
+        NavigationStack {
         Form {
-
+            Section {
+                ModernTabHeader(title: "Settings".loc, systemImage: "gearshape.fill")
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                    .listRowBackground(Color.clear)
+            }
             Section {
                 if sharedModel.isLogin {
                     HStack {
-                        Text("Email")
+                        Text("Email".loc)
                         Spacer()
                         Text(email)
                     }
                     HStack {
-                        Text("Team ID")
+                        Text("Team ID".loc)
                         Spacer()
                         Text(teamId)
                     }
                 } else {
-                    Button("Sign in") {
+                    Button("Sign in".loc) {
                         viewModel.loginModalShow = true
                     }
                     
-                    Button("Import SideStore Account") {
+                    Button("Import SideStore Account".loc) {
                         isImportingSideStoreAccount = true
                     }
                     .disabled(viewModel.isLoginInProgress)
                 }
             } header: {
-                Text("Account")
+                SettingsCardHeader(title: "Account".loc, systemImage: "person.crop.circle")
             } footer: {
-                Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.")
+                Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.".loc)
             }
 
             Section {
-                Button("Clean Up Keychain") {
-                    cleanUp()
+                Picker("Theme".loc, selection: $appTheme) {
+                    Text("Light".loc).tag("light")
+                    Text("Dark".loc).tag("dark")
                 }
-            } footer: {
-                Text("If something went wrong during signing in, please try to clean up the keychain, repoen the app and try again.")
+                Picker("Language".loc, selection: $appLanguage) {
+                    Text("English".loc).tag("en")
+                    Text("Thai".loc).tag("th")
+                }
+            } header: {
+                SettingsCardHeader(title: "Appearance".loc, systemImage: "circle.lefthalf.filled")
             }
-            
+
             Section {
-                headerFieldRow(title: "Server URL", headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
-                headerFieldRow(title: "Client Info", headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
-                headerFieldRow(title: "User Agent", headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
-                
-                Button("Fetch From Anisette Server") {
+                headerFieldRow(title: "Server URL".loc, headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
+                headerFieldRow(title: "Client Info".loc, headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
+                headerFieldRow(title: "User Agent".loc, headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
+                Button("Fetch From Anisette Server".loc) {
                     Task { await fetchClientInfo() }
                 }
             } header: {
-                Text("Anisette Server Settings")
+                SettingsCardHeader(title: "Anisette Server Settings".loc, systemImage: "server.rack")
+            }
+
+            Section {
+                Button("Clean Up Keychain".loc, role: .destructive) {
+                    cleanUp()
+                }
+            } header: {
+                SettingsCardHeader(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver")
             }
         }
+        .scrollContentBackground(.hidden)
+        .listStyle(.insetGrouped)
+        .background(Color(uiColor: .systemGroupedBackground))
         .scrollDismissesKeyboard(.immediately)
-        .alert("Error", isPresented: $errorShow){
+        .navigationTitle("")
+        .alert("Error".loc, isPresented: $errorShow){
             Button("OK".loc, action: {
             })
         } message: {
             Text(errorInfo)
         }
-        .alert("SideStore Account", isPresented: $importResultShow){
+        .alert("SideStore Account".loc, isPresented: $importResultShow){
             Button("OK".loc, action: {
             })
         } message: {
             Text(importResultInfo)
         }
-        .alert("File Password", isPresented: $sideStoreFilePasswordShow){
+        .alert("File Password".loc, isPresented: $sideStoreFilePasswordShow){
             SecureField("Password", text: $sideStoreFilePassword)
             Button("Import".loc, action: {
                 importEncryptedSideStoreAccount()
@@ -99,7 +137,7 @@ struct SettingsView: View {
                 cancelSideStoreFilePassword()
             })
         } message: {
-            Text("This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.")
+            Text("This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.".loc)
         }
         .fileImporter(
             isPresented: $isImportingSideStoreAccount,
@@ -117,53 +155,65 @@ struct SettingsView: View {
         .sheet(isPresented: $viewModel.teamSelectionShow) {
             teamSelectionView
         }
+        .onAppear {
+            if appTheme == "black" { appTheme = "dark" }
+            email = sharedModel.account?.appleID ?? Keychain.shared.appleIDEmailAddress ?? ""
+            teamId = sharedModel.team?.identifier ?? ""
+        }
+        }
     }
     
     var loginModal: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section {
-                    TextField("", text: $viewModel.appleID)
+                    TextField("Apple ID".loc, text: $viewModel.appleID)
+                        .textContentType(.username)
                         .keyboardType(.emailAddress)
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
                         .disabled(viewModel.isLoginInProgress)
-                } header: {
-                    Text("Apple ID")
-                }
-                Section {
-                    SecureField("", text: $viewModel.password)
+                    SecureField("Password".loc, text: $viewModel.password)
+                        .textContentType(.password)
                         .disabled(viewModel.isLoginInProgress)
+                    if !viewModel.needVerificationCode {
+                        Button("Continue".loc) {
+                            Task { await loginButtonClicked() }
+                        }
+                        .disabled(continueButtonDisabled)
+                    }
                 } header: {
-                    Text("Password")
+                    SettingsCardHeader(title: "Account".loc, systemImage: "person.crop.circle")
                 }
                 if viewModel.needVerificationCode {
                     Section {
                         TextField("", text: $viewModel.verificationCode)
+                            .keyboardType(.numberPad)
+                            .textContentType(.oneTimeCode)
                             .disabled(viewModel.isVerificationCodeSubmitting)
+                        Button("Continue".loc) {
+                            Task { await loginButtonClicked() }
+                        }
+                        .disabled(continueButtonDisabled)
                     } header: {
-                        Text("Verification Code")
+                        SettingsCardHeader(title: "Verification Code".loc, systemImage: "number")
                     }
                 }
-                Section {
-                    Button("Continue") {
-                        Task{ await loginButtonClicked() }
-                    }
-                    .disabled(continueButtonDisabled)
-                }
-                
                 Section {
                     Text(viewModel.logs)
                         .font(.system(.subheadline, design: .monospaced))
                 } header: {
-                    Text("Debugging")
+                    SettingsCardHeader(title: "Debugging".loc, systemImage: "ladybug")
                 }
             }
-            .navigationTitle("Sign in")
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle("Sign in".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel", role: .cancel) {
+                    Button("Cancel".loc, role: .cancel) {
                         viewModel.cancelAuthentication()
                         viewModel.loginModalShow = false
                     }
@@ -179,7 +229,7 @@ struct SettingsView: View {
     }
     
     var teamSelectionView: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 ForEach(Array(viewModel.availableTeams.enumerated()), id: \.offset) { _, team in
                     Button {
@@ -195,11 +245,11 @@ struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle("Choose Team")
+            .navigationTitle("Choose Team".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel", role: .cancel) {
+                    Button("Cancel".loc, role: .cancel) {
                         cancelTeamSelection()
                     }
                 }
@@ -220,11 +270,11 @@ struct SettingsView: View {
             HStack {
                 Text(title)
                     .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(.white)
+                .foregroundColor(.primary)
                 Spacer()
                 Text(headerKey)
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundColor(Color.white.opacity(0.45))
+                    .foregroundColor(.secondary)
             }
             
             if isMultiline {
@@ -239,19 +289,19 @@ struct SettingsView: View {
                 #else
                 TextField(placeholder, text: text)
                     .font(.system(size: 13, design: .monospaced))
-                    .foregroundColor(.white)
+                    .foregroundColor(.primary)
                     .padding(8)
-                    .background(Color.white.opacity(0.06))
+                    .background(Color.primary.opacity(0.05))
                     .cornerRadius(8)
                 #endif
             } else {
                 TextField(placeholder, text: text)
                     .font(.system(size: 13, design: .monospaced))
-                    .foregroundColor(.white)
+                    .foregroundColor(.primary)
                     .autocapitalization(autocapitalization)
                     .disableAutocorrection(true)
                     .padding(8)
-                    .background(Color.white.opacity(0.06))
+                    .background(Color.primary.opacity(0.05))
                     .cornerRadius(8)
             }
         }
@@ -462,7 +512,10 @@ struct SettingsView: View {
                     NSLocalizedDescriptionKey: "Anisette server response is missing client_info or user_agent."
                 ])
             }
-            json = ["client_info": clientInfo, "user_agent": userAgent]
+            json = [
+                "client_info": DataManager.normalizedAnisetteClientInfo(clientInfo),
+                "user_agent": DataManager.normalizedAnisetteUserAgent(userAgent)
+            ]
             
         } catch {
             errorInfo = error.localizedDescription

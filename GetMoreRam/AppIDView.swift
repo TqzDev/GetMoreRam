@@ -5,6 +5,7 @@
 //  Created by s s on 2025/3/15.
 //
 import SwiftUI
+import UIKit
 
 struct AppIDEditView : View {
     @StateObject var viewModel : AppIDModel
@@ -14,6 +15,7 @@ struct AppIDEditView : View {
     
     @State private var infoShow = false
     @State private var infoInfo = ""
+    @State private var responseCopied = false
     
     var body: some View {
         Form {
@@ -21,29 +23,50 @@ struct AppIDEditView : View {
                 Button {
                     Task { await addIncreasedMemoryLimit() }
                 } label: {
-                    Text("Add Increased Memory Limit")
+                    Text("Add Increased Memory Limit".loc)
                 }
                 Button {
                     Task { await check() }
                 } label: {
-                    Text("Check")
+                    Text("Check".loc)
                 }
             }
             
             Section {
-                Text(viewModel.result)
-                    .font(.system(.subheadline, design: .monospaced))
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("Server Response".loc)
+                            .font(.headline)
+                        Spacer()
+                        Button {
+                            UIPasteboard.general.string = viewModel.result
+                            responseCopied = true
+                        } label: {
+                            Label(responseCopied ? "Copied".loc : "Copy Response".loc,
+                                  systemImage: responseCopied ? "checkmark" : "doc.on.doc")
+                                .labelStyle(.iconOnly)
+                        }
+                        .disabled(viewModel.result.isEmpty)
+                        .accessibilityLabel(responseCopied ? "Copied".loc : "Copy Response".loc)
+                    }
+                    Text(viewModel.result.isEmpty ? "No server response".loc : viewModel.result)
+                        .font(.system(.subheadline, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             } header: {
-                Text("Server Response")
+                EmptyView()
             }
         }
-        .alert("Error", isPresented: $errorShow){
+        .scrollContentBackground(.hidden)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .alert("Error".loc, isPresented: $errorShow){
             Button("OK".loc, action: {
             })
         } message: {
             Text(errorInfo)
         }
-        .alert("Info", isPresented: $infoShow){
+        .alert("Info".loc, isPresented: $infoShow){
             Button("OK".loc, action: {
             })
         } message: {
@@ -67,10 +90,10 @@ struct AppIDEditView : View {
         do {
             let isEnabled = try await viewModel.check()
             if isEnabled {
-                infoInfo = "Congratulations🎉! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect."
+                infoInfo = "Congratulations🎉! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect.".loc
                 infoShow = true
             } else {
-                infoInfo = "Increased Memory Limit has NOT been enabled for this App ID."
+                infoInfo = "Increased Memory Limit has NOT been enabled for this App ID.".loc
                 infoShow = true
             }
             
@@ -87,39 +110,99 @@ struct AppIDView : View {
     
     @State private var errorShow = false
     @State private var errorInfo = ""
+    @State private var isRefreshing = false
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
+                Section {
+                    ModernTabHeader(
+                        title: "App IDs".loc,
+                        systemImage: "square.stack.3d.up.fill",
+                        trailingText: "\(viewModel.appIDs.count)"
+                    )
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                    .listRowBackground(Color.clear)
+                }
+
                 Section {
                     ForEach(viewModel.appIDs, id: \.self) { appID in
                         NavigationLink {
                             AppIDEditView(viewModel: appID)
                         } label: {
-                            Text(appID.bundleID)
+                            HStack(spacing: 14) {
+                                Image(systemName: "app.badge")
+                                    .font(.title3.weight(.semibold))
+                                    .foregroundStyle(.tint)
+                                    .frame(width: 42, height: 42)
+                                    .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(appID.appID.name.isEmpty ? appID.bundleID : appID.appID.name)
+                                        .font(.headline)
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Text(appID.bundleID)
+                                        .font(.footnote.monospaced())
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(2)
+                                        .textSelection(.enabled)
+                                }
+                                Spacer(minLength: 8)
+                            }
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background {
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                            }
+                            .contentShape(RoundedRectangle(cornerRadius: 18))
                         }
+                        .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("App IDs")
-                }
-                
-                Section {
-                    Button("Refresh") {
-                        Task { await refreshButtonClicked() }
+                    HStack {
+                        Text("App IDs".loc)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Button {
+                            Task { await refreshButtonClicked() }
+                        } label: {
+                            Group {
+                                if isRefreshing {
+                                    ProgressView()
+                                } else {
+                                    Label("Refresh".loc, systemImage: "arrow.clockwise")
+                                }
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.accentColor.opacity(0.10), in: Capsule())
+                        }
+                        .disabled(isRefreshing)
                     }
                 }
             }
-            .alert("Error", isPresented: $errorShow){
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .alert("Error".loc, isPresented: $errorShow){
                 Button("OK".loc, action: {
                 })
             } message: {
                 Text(errorInfo)
             }
+            .navigationBarTitleDisplayMode(.inline)
+            .background(Color(uiColor: .systemGroupedBackground))
         }
-        .navigationViewStyle(StackNavigationViewStyle())
+        .navigationTitle("")
     }
     
     func refreshButtonClicked() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
         do {
             try await viewModel.fetchAppIDs()
         } catch {
