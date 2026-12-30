@@ -90,10 +90,10 @@ struct AppIDEditView : View {
         do {
             let isEnabled = try await viewModel.check()
             if isEnabled {
-                infoInfo = "Congratulations🎉! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect."
+                infoInfo = "Congratulations🎉! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect.".loc
                 infoShow = true
             } else {
-                infoInfo = "Increased Memory Limit has NOT been enabled for this App ID."
+                infoInfo = "Increased Memory Limit has NOT been enabled for this App ID.".loc
                 infoShow = true
             }
             

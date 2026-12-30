@@ -34,6 +34,9 @@ struct ContentView: View {
                 .tag(2)
         }
 
+        // Recreate tab contents when the selected language changes so `.loc`
+        // values in child views are recalculated from the updated setting.
+        .id(appLanguage)
         .environmentObject(DataManager.shared.model)
         .preferredColorScheme(appTheme == "light" ? .light : .dark)
         .tint(.accentColor)

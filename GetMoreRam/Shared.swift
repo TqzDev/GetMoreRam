@@ -124,7 +124,7 @@ extension String: @retroactive LocalizedError {
         "App:": "แอป:",
         "Apple ID:": "Apple ID:",
         "Bundle ID:": "Bundle ID:",
-        "Congratulations??! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect.": "สำเร็จ! เปิดใช้งานสิทธิ์เพิ่มขีดจำกัดหน่วยความจำสำหรับ App ID นี้แล้ว โปรดติดตั้งแอปนี้ใหม่เพื่อให้การเปลี่ยนแปลงมีผล",
+        "Congratulations🎉! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect.": "สำเร็จ! เปิดใช้งานสิทธิ์เพิ่มขีดจำกัดหน่วยความจำสำหรับ App ID นี้แล้ว โปรดติดตั้งแอปนี้ใหม่เพื่อให้การเปลี่ยนแปลงมีผล",
         "Diagnostics": "การวินิจฉัย",
         "Get More Ram diagnostics": "ข้อมูลการวินิจฉัย Get More Ram",
         "GrandSlam app name:": "ชื่อแอป GrandSlam:",
