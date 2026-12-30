@@ -18,7 +18,7 @@ struct ModernTabHeader: View {
             Image(systemName: systemImage)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(Color.accentColor)
-                .frame(width: 44, height: 44)
+                .frame(width: 42, height: 42)
                 .background(Color.accentColor.opacity(0.11), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             Text(title)
@@ -37,8 +37,8 @@ struct ModernTabHeader: View {
                     .background(Color.accentColor.opacity(0.10), in: Capsule())
             }
         }
-        .padding(16)
-        .frame(height: 76)
+        .padding(14)
+        .frame(height: 70)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -50,46 +50,6 @@ struct ModernTabHeader: View {
         }
         .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 3)
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct ModernSectionHeader: View {
-    let title: String
-    let actionTitle: String
-    let systemImage: String
-    var isBusy = false
-    let action: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Text(title)
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(.primary)
-            Spacer(minLength: 8)
-            Button(action: action) {
-                Group {
-                    if isBusy {
-                        ProgressView()
-                    } else {
-                        Label(actionTitle, systemImage: systemImage)
-                    }
-                }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color.accentColor.opacity(0.10), in: Capsule())
-            }
-            .disabled(isBusy)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 76)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Color.primary.opacity(0.06), lineWidth: 1)
-        }
-        .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 3)
     }
 }
 
@@ -202,26 +162,31 @@ private struct LogsView: View {
                         .listRowBackground(Color.clear)
                 }
                 Section {
-                    ModernSectionHeader(
-                        title: "Diagnostics".loc,
-                        actionTitle: copied ? "Copied".loc : "Copy".loc,
-                        systemImage: copied ? "checkmark" : "doc.on.doc"
-                    ) {
+                    Text(diagnosticReport)
+                        .font(.system(.footnote, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
+                } header: {
+                    HStack {
+                        Text("Diagnostics".loc)
+                        Spacer()
+                        Button {
                             UIPasteboard.general.string = diagnosticReport
                             copied = true
                             Task { @MainActor in
                                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                                 copied = false
                             }
+                        } label: {
+                            Label(copied ? "Copied".loc : "Copy".loc,
+                                  systemImage: copied ? "checkmark" : "doc.on.doc")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color.accentColor.opacity(0.10), in: Capsule())
+                        }
                     }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowBackground(Color.clear)
-
-                    Text(diagnosticReport)
-                        .font(.system(.footnote, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 4)
                 }
             }
             .listStyle(.insetGrouped)
