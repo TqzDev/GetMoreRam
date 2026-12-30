@@ -158,7 +158,7 @@ private struct LogsView: View {
             Form {
                 Section {
                     ModernTabHeader(title: "Logs".loc, systemImage: "text.alignleft")
-                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
                         .listRowBackground(Color.clear)
                 }
                 Section {
