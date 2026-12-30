@@ -100,7 +100,7 @@ struct SettingsView: View {
         .listStyle(.insetGrouped)
         .background(Color(uiColor: .systemGroupedBackground))
         .scrollDismissesKeyboard(.immediately)
-        .navigationTitle("Settings".loc)
+        .navigationTitle("")
         .alert("Error".loc, isPresented: $errorShow){
             Button("OK".loc, action: {
             })

@@ -199,7 +199,7 @@ struct AppIDView : View {
                 }
             }
         }
-        .navigationTitle("App IDs".loc)
+        .navigationTitle("")
     }
     
     func refreshButtonClicked() async {
