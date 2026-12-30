@@ -116,7 +116,7 @@ struct AppIDView : View {
         NavigationStack {
             Form {
                 Section {
-                    GradientTabHeader(
+                    ModernTabHeader(
                         title: "App IDs".loc,
                         systemImage: "square.stack.3d.up.fill",
                         trailingText: "\(viewModel.appIDs.count)"
@@ -160,7 +160,7 @@ struct AppIDView : View {
                                     .fill(Color(uiColor: .secondarySystemGroupedBackground))
                                     .overlay(alignment: .leading) {
                                         RoundedRectangle(cornerRadius: 3)
-                                            .fill(LinearGradient(colors: [.blue, .purple, .pink], startPoint: .top, endPoint: .bottom))
+                                            .fill(Color.accentColor)
                                             .frame(width: 4)
                                             .padding(.vertical, 14)
                                     }

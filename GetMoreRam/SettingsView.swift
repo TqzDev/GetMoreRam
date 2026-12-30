@@ -32,7 +32,7 @@ struct SettingsView: View {
         NavigationStack {
         Form {
             Section {
-                GradientTabHeader(title: "Settings".loc, systemImage: "gearshape.fill")
+                ModernTabHeader(title: "Settings".loc, systemImage: "gearshape.fill")
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                     .listRowBackground(Color.clear)
             }

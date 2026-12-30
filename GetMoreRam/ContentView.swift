@@ -8,7 +8,7 @@
 import SwiftUI
 import UIKit
 
-struct GradientTabHeader: View {
+struct ModernTabHeader: View {
     let title: String
     let systemImage: String
     var trailingText: String? = nil
@@ -17,13 +17,13 @@ struct GradientTabHeader: View {
         HStack(spacing: 14) {
             Image(systemName: systemImage)
                 .font(.title3.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 46, height: 46)
-                .background(.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 44, height: 44)
+                .background(Color.accentColor.opacity(0.11), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             Text(title)
                 .font(.title2.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .lineLimit(1)
 
             Spacer(minLength: 8)
@@ -31,27 +31,23 @@ struct GradientTabHeader: View {
             if let trailingText {
                 Text(trailingText)
                     .font(.subheadline.weight(.bold).monospacedDigit())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.accentColor)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
-                    .background(.white.opacity(0.18), in: Capsule())
+                    .background(Color.accentColor.opacity(0.10), in: Capsule())
             }
         }
-        .padding(20)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            LinearGradient(
-                colors: [Color(red: 0.18, green: 0.42, blue: 0.96), Color(red: 0.42, green: 0.32, blue: 0.91), Color(red: 0.78, green: 0.32, blue: 0.72)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            ),
-            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
         )
         .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(.white.opacity(0.20), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color.primary.opacity(0.06), lineWidth: 1)
         }
-        .shadow(color: Color.purple.opacity(0.16), radius: 16, x: 0, y: 8)
+        .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 3)
         .accessibilityElement(children: .combine)
     }
 }
@@ -160,7 +156,7 @@ private struct LogsView: View {
         NavigationStack {
             Form {
                 Section {
-                    GradientTabHeader(title: "Logs".loc, systemImage: "text.alignleft")
+                    ModernTabHeader(title: "Logs".loc, systemImage: "text.alignleft")
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
                 }
