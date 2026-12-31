@@ -69,7 +69,7 @@ struct AppIDEditView : View {
             Button("OK".loc, action: {
             })
         } message: {
-            Text(errorInfo)
+            Text(errorInfo.loc)
         }
         .alert("Info".loc, isPresented: $infoShow){
             Button("OK".loc, action: {
@@ -85,7 +85,7 @@ struct AppIDEditView : View {
         do {
             try await viewModel.addIncreasedMemory()
         } catch {
-            errorInfo = error.detailedDescription
+            errorInfo = error.detailedDescription.loc
             errorShow = true
         }
 
@@ -104,7 +104,7 @@ struct AppIDEditView : View {
             }
             infoShow = true
         } catch {
-            errorInfo = error.detailedDescription
+            errorInfo = error.detailedDescription.loc
             errorShow = true
         }
     }
@@ -121,7 +121,7 @@ struct AppIDEditView : View {
             }
             
         } catch {
-            errorInfo = error.detailedDescription
+            errorInfo = error.detailedDescription.loc
             errorShow = true
         }
     }
@@ -214,7 +214,7 @@ struct AppIDView : View {
                 Button("OK".loc, action: {
                 })
             } message: {
-                Text(errorInfo)
+                Text(errorInfo.loc)
             }
             .navigationBarTitleDisplayMode(.inline)
             .background(Color(uiColor: .systemGroupedBackground))

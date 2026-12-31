@@ -87,7 +87,7 @@ class AppIDModel : ObservableObject, Hashable {
             throw "Apple returned a provisioning profile for a different App ID."
         }
         let hasIncreasedMemoryLimit = profile.entitlements["com.apple.developer.kernel.increased-memory-limit"] as? Bool == true
-        result = "\(appID)\nProvisioning profile: \(profile.name)\nEntitlement com.apple.developer.kernel.increased-memory-limit: \(hasIncreasedMemoryLimit ? "true" : "false or missing")"
+        result = "\(appID)\n\("Provisioning profile".loc): \(profile.name)\n\("Entitlement".loc) com.apple.developer.kernel.increased-memory-limit: \(hasIncreasedMemoryLimit ? "true" : "false or missing")"
         return hasIncreasedMemoryLimit
     }
 

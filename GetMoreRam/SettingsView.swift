@@ -202,9 +202,7 @@ struct SettingsView: View {
     }
 
     private var installedVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
-        return build.map { "\(version) (\($0))" } ?? version
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
     }
 
     private var installedMarketingVersion: String {
