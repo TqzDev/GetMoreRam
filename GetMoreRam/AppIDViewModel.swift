@@ -32,16 +32,36 @@ class AppIDModel : ObservableObject, Hashable {
         }
 
         do {
-            try await DeveloperPortal.shared.enableIncreasedMemoryLimit(for: appID, team: team, session: session)
+            try await DeveloperPortal.shared.setIncreasedMemoryLimit(for: appID, team: team, session: session, enabled: true)
         } catch {
             guard isSessionExpiry(error) else { throw error }
             try await LoginViewModel.shared.renewExpiredSession()
             guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
                 throw "Automatic sign-in completed without a valid session."
             }
-            try await DeveloperPortal.shared.enableIncreasedMemoryLimit(for: appID, team: team, session: session)
+            try await DeveloperPortal.shared.setIncreasedMemoryLimit(for: appID, team: team, session: session, enabled: true)
         }
         
+        result = "\(appID)"
+    }
+
+    func removeIncreasedMemory() async throws {
+        try await renewSessionIfExpired()
+        guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
+            throw "Please Login First"
+        }
+
+        do {
+            try await DeveloperPortal.shared.setIncreasedMemoryLimit(for: appID, team: team, session: session, enabled: false)
+        } catch {
+            guard isSessionExpiry(error) else { throw error }
+            try await LoginViewModel.shared.renewExpiredSession()
+            guard let team = DataManager.shared.model.team, let session = DataManager.shared.model.session else {
+                throw "Automatic sign-in completed without a valid session."
+            }
+            try await DeveloperPortal.shared.setIncreasedMemoryLimit(for: appID, team: team, session: session, enabled: false)
+        }
+
         result = "\(appID)"
     }
 
@@ -156,11 +176,11 @@ class AppIDViewModel : ObservableObject {
 
 private extension DeveloperPortal {
     // SideSign's updateAppID uses the plist feature API. This capability uses the JSON bundle ID API.
-    func enableIncreasedMemoryLimit(for appID: AppID, team: Team, session: Session) async throws {
+    func setIncreasedMemoryLimit(for appID: AppID, team: Team, session: Session, enabled: Bool) async throws {
         let url = servicesBaseURL.appendingPathComponent("bundleIds").appendingPathComponent(appID.identifier)
         let capability: [String: Any] = [
             "type": "bundleIdCapabilities",
-            "attributes": ["enabled": true, "settings": []],
+            "attributes": ["enabled": enabled, "settings": []],
             "relationships": [
                 "capability": ["data": ["type": "capabilities", "id": "INCREASED_MEMORY_LIMIT"]]
             ]
@@ -204,7 +224,7 @@ private extension DeveloperPortal {
         guard (200..<300).contains(statusCode), body?["data"] is [String: Any] else {
             let errors = body?["errors"] as? [[String: Any]]
             let message = errors?.first?["detail"] as? String ?? body?["error"] as? String
-            throw message ?? "Unable to update the App ID (HTTP \(statusCode))."
+            throw message ?? "Unable to update the Increased Memory Limit setting (HTTP \(statusCode))."
         }
     }
 }
