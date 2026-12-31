@@ -25,6 +25,11 @@ struct AppIDEditView : View {
                 } label: {
                     Text("Add Increased Memory Limit".loc)
                 }
+                Button(role: .destructive) {
+                    Task { await removeIncreasedMemoryLimit() }
+                } label: {
+                    Text("Remove Increased Memory Limit".loc)
+                }
                 Button {
                     Task { await check() }
                 } label: {
@@ -64,7 +69,7 @@ struct AppIDEditView : View {
             Button("OK".loc, action: {
             })
         } message: {
-            Text(errorInfo)
+            Text(errorInfo.loc)
         }
         .alert("Info".loc, isPresented: $infoShow){
             Button("OK".loc, action: {
@@ -80,10 +85,28 @@ struct AppIDEditView : View {
         do {
             try await viewModel.addIncreasedMemory()
         } catch {
-            errorInfo = error.detailedDescription
+            errorInfo = error.detailedDescription.loc
             errorShow = true
         }
 
+    }
+
+    func removeIncreasedMemoryLimit() async {
+        do {
+            try await viewModel.removeIncreasedMemory()
+            do {
+                let isStillEnabled = try await viewModel.check()
+                infoInfo = isStillEnabled
+                    ? "The remove request completed, but the downloaded provisioning profile still includes Increased Memory Limit. Refresh the profile and check again.".loc
+                    : "Increased Memory Limit is removed from the provisioning profile. Please reinstall this app for the change to take effect.".loc
+            } catch {
+                infoInfo = "The remove request completed, but the provisioning profile status could not be checked: ".loc + error.detailedDescription
+            }
+            infoShow = true
+        } catch {
+            errorInfo = error.detailedDescription.loc
+            errorShow = true
+        }
     }
     
     func check() async {
@@ -98,7 +121,7 @@ struct AppIDEditView : View {
             }
             
         } catch {
-            errorInfo = error.detailedDescription
+            errorInfo = error.detailedDescription.loc
             errorShow = true
         }
     }
@@ -191,7 +214,7 @@ struct AppIDView : View {
                 Button("OK".loc, action: {
                 })
             } message: {
-                Text(errorInfo)
+                Text(errorInfo.loc)
             }
             .navigationBarTitleDisplayMode(.inline)
             .background(Color(uiColor: .systemGroupedBackground))

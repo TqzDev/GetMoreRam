@@ -74,6 +74,7 @@ extension String: @retroactive LocalizedError {
         "Refresh": "\u{e23}\u{e35}\u{e40}\u{e1f}\u{e23}\u{e0a}",
         "Server Response": "\u{e01}\u{e32}\u{e23}\u{e15}\u{e2d}\u{e1a}\u{e01}\u{e25}\u{e31}\u{e1a}\u{e08}\u{e32}\u{e01}\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}",
         "Add Increased Memory Limit": "\u{e40}\u{e1e}\u{e34}\u{e48}\u{e21}\u{e02}\u{e35}\u{e14}\u{e08}\u{e33}\u{e01}\u{e31}\u{e14}\u{e2b}\u{e19}\u{e48}\u{e27}\u{e22}\u{e04}\u{e27}\u{e32}\u{e21}\u{e08}\u{e33}",
+        "Remove Increased Memory Limit": "\u{e19}\u{e33} Increased Memory Limit \u{e2d}\u{e2d}\u{e01}",
         "Check": "\u{e15}\u{e23}\u{e27}\u{e08}\u{e2a}\u{e2d}\u{e1a}",
         "Copy": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01}",
         "Copied": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01}\u{e41}\u{e25}\u{e49}\u{e27}",
@@ -82,6 +83,14 @@ extension String: @retroactive LocalizedError {
         "Theme": "\u{e18}\u{e35}\u{e21}",
         "Language": "\u{e20}\u{e32}\u{e29}\u{e32}",
         "Maintenance": "\u{e01}\u{e32}\u{e23}\u{e08}\u{e31}\u{e14}\u{e01}\u{e32}\u{e23}",
+        "App Updates": "\u{e2d}\u{e31}\u{e1b}\u{e40}\u{e14}\u{e15}\u{e41}\u{e2d}\u{e1b}",
+        "Installed version": "\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}\u{e0a}\u{e31}\u{e19}\u{e17}\u{e35}\u{e48}\u{e15}\u{e34}\u{e14}\u{e15}\u{e31}\u{e49}\u{e07}",
+        "Check for Updates": "\u{e15}\u{e23}\u{e27}\u{e08}\u{e2b}\u{e32}\u{e01}\u{e32}\u{e23}\u{e2d}\u{e31}\u{e1b}\u{e40}\u{e14}\u{e15}",
+        "Checking for updates…": "\u{e01}\u{e33}\u{e25}\u{e31}\u{e07}\u{e15}\u{e23}\u{e27}\u{e08}\u{e2a}\u{e2d}\u{e1a}\u{e01}\u{e32}\u{e23}\u{e2d}\u{e31}\u{e1b}\u{e40}\u{e14}\u{e15}…",
+        "Download Update": "\u{e14}\u{e32}\u{e27}\u{e19}\u{e4c}\u{e42}\u{e2b}\u{e25}\u{e14}\u{e2d}\u{e31}\u{e1b}\u{e40}\u{e14}\u{e15}",
+        "Update available: %@": "\u{e21}\u{e35}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}\u{e0a}\u{e31}\u{e19}\u{e43}\u{e2b}\u{e21}\u{e48}: %@",
+        "No newer release available. Latest version: %@": "\u{e44}\u{e21}\u{e48}\u{e21}\u{e35}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}\u{e0a}\u{e31}\u{e19}\u{e43}\u{e2b}\u{e21}\u{e48} \u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}\u{e0a}\u{e31}\u{e19}\u{e25}\u{e48}\u{e32}\u{e2a}\u{e38}\u{e14}: %@",
+        "Unable to check for updates: %@": "\u{e15}\u{e23}\u{e27}\u{e08}\u{e2a}\u{e2d}\u{e1a}\u{e01}\u{e32}\u{e23}\u{e2d}\u{e31}\u{e1b}\u{e40}\u{e14}\u{e15}\u{e44}\u{e21}\u{e48}\u{e2a}\u{e33}\u{e40}\u{e23}\u{e47}\u{e08}: %@",
         "Anisette Server Settings": "\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c} Anisette",
         "Email": "\u{e2d}\u{e35}\u{e40}\u{e21}\u{e25}",
         "Import": "\u{e19}\u{e33}\u{e40}\u{e02}\u{e49}\u{e32}",
@@ -111,6 +120,20 @@ extension String: @retroactive LocalizedError {
         "Copied App IDs": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01} App ID \u{e41}\u{e25}\u{e49}\u{e27}",
         "Copy Response": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01} response",
         "No server response": "\u{e22}\u{e31}\u{e07}\u{e44}\u{e21}\u{e48}\u{e21}\u{e35}\u{e01}\u{e32}\u{e23}\u{e15}\u{e2d}\u{e1a}\u{e01}\u{e25}\u{e31}\u{e1a}\u{e08}\u{e32}\u{e01}\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}",
+        "Please Login First": "กรุณาเข้าสู่ระบบก่อน",
+        "Reason:": "สาเหตุ:",
+        "Suggestion:": "คำแนะนำ:",
+        "Domain:": "โดเมน:",
+        "Code:": "รหัส:",
+        "Underlying:": "ข้อผิดพลาดที่เกิดจาก:",
+        "Provisioning profile": "โปรไฟล์ provisioning",
+        "Entitlement": "สิทธิ์",
+        "Automatic sign-in completed without a valid session.": "เข้าสู่ระบบอัตโนมัติแล้ว แต่ยังไม่มีเซสชันที่ใช้งานได้",
+        "Apple returned a provisioning profile for a different App ID.": "Apple ส่ง provisioning profile ของ App ID อื่นกลับมา",
+        "No App ID was found. Are you logged into the wrong account?": "ไม่พบ App ID อาจเข้าสู่ระบบผิดบัญชีหรือไม่",
+        "The remove request completed, but the downloaded provisioning profile still includes Increased Memory Limit. Refresh the profile and check again.": "ส่งคำขอลบแล้ว แต่ provisioning profile ที่ดาวน์โหลดมายังมี Increased Memory Limit อยู่ โปรดรีเฟรชโปรไฟล์แล้วตรวจอีกครั้ง",
+        "The remove request completed, but the provisioning profile status could not be checked: ": "ส่งคำขอลบแล้ว แต่ตรวจสถานะ provisioning profile ไม่ได้: ",
+        "Increased Memory Limit is removed from the provisioning profile. Please reinstall this app for the change to take effect.": "นำ Increased Memory Limit ออกจาก provisioning profile แล้ว โปรดติดตั้งแอปใหม่เพื่อให้การเปลี่ยนแปลงมีผล",
         "This action could not be completed due to possible environment mismatch.": "\u{e14}\u{e33}\u{e40}\u{e19}\u{e34}\u{e19}\u{e01}\u{e32}\u{e23}\u{e44}\u{e21}\u{e48}\u{e44}\u{e14}\u{e49} \u{e40}\u{e19}\u{e37}\u{e48}\u{e2d}\u{e07}\u{e08}\u{e32}\u{e01}\u{e2a}\u{e20}\u{e32}\u{e1e}\u{e41}\u{e27}\u{e14}\u{e25}\u{e49}\u{e2d}\u{e21}\u{e2d}\u{e32}\u{e08}\u{e44}\u{e21}\u{e48}\u{e15}\u{e23}\u{e07}\u{e01}\u{e31}\u{e19}",
         "File Password": "\u{e23}\u{e2b}\u{e31}\u{e2a}\u{e44}\u{e1f}\u{e25}\u{e4c}",
         "SideStore Account": "\u{e1a}\u{e31}\u{e0d}\u{e0a}\u{e35} SideStore",
@@ -324,28 +347,28 @@ extension Error {
         var lines: [String] = []
         
         if let description = localizedError?.errorDescription, !description.isEmpty {
-            lines.append(description)
+            lines.append(description.loc)
         } else {
             let nsError = self as NSError
-            lines.append(nsError.localizedDescription)
+            lines.append(nsError.localizedDescription.loc)
         }
         
         if let failureReason = localizedError?.failureReason, !failureReason.isEmpty {
-            lines.append("Reason: \(failureReason)")
+            lines.append("Reason:".loc + " \(failureReason.loc)")
         }
         
         if let recoverySuggestion = localizedError?.recoverySuggestion, !recoverySuggestion.isEmpty {
-            lines.append("Suggestion: \(recoverySuggestion)")
+            lines.append("Suggestion:".loc + " \(recoverySuggestion.loc)")
         }
         
         let nsError = self as NSError
         if nsError.domain != NSCocoaErrorDomain || nsError.code != 0 {
-            lines.append("Domain: \(nsError.domain)")
-            lines.append("Code: \(nsError.code)")
+            lines.append("Domain:".loc + " \(nsError.domain)")
+            lines.append("Code:".loc + " \(nsError.code)")
         }
         
         if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? Error {
-            lines.append("Underlying: \(underlying.detailedDescription)")
+            lines.append("Underlying:".loc + " \(underlying.detailedDescription)")
         }
         
         return lines.joined(separator: "\n")
