@@ -126,7 +126,6 @@ extension String: @retroactive LocalizedError {
         "Automatic sign-in completed without a valid session.": "เข้าสู่ระบบอัตโนมัติแล้ว แต่ยังไม่มีเซสชันที่ใช้งานได้",
         "Apple returned a provisioning profile for a different App ID.": "Apple ส่ง provisioning profile ของ App ID อื่นกลับมา",
         "No App ID was found. Are you logged into the wrong account?": "ไม่พบ App ID อาจเข้าสู่ระบบผิดบัญชีหรือไม่",
-        "Increased Memory Limit has NOT been enabled for this App ID.": "App ID นี้ยังไม่ได้เปิด Increased Memory Limit",
         "The remove request completed, but the downloaded provisioning profile still includes Increased Memory Limit. Refresh the profile and check again.": "ส่งคำขอลบแล้ว แต่ provisioning profile ที่ดาวน์โหลดมายังมี Increased Memory Limit อยู่ โปรดรีเฟรชโปรไฟล์แล้วตรวจอีกครั้ง",
         "The remove request completed, but the provisioning profile status could not be checked: ": "ส่งคำขอลบแล้ว แต่ตรวจสถานะ provisioning profile ไม่ได้: ",
         "Increased Memory Limit is removed from the provisioning profile. Please reinstall this app for the change to take effect.": "นำ Increased Memory Limit ออกจาก provisioning profile แล้ว โปรดติดตั้งแอปใหม่เพื่อให้การเปลี่ยนแปลงมีผล",
