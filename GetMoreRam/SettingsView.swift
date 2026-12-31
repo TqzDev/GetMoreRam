@@ -41,6 +41,11 @@ struct SettingsView: View {
     @State private var sideStoreFilePasswordShow = false
     @State private var sideStoreFilePassword = ""
     @State private var pendingSideStoreAccountData: Data?
+    @State private var isCheckingForUpdates = false
+    @State private var updateMessage = ""
+    @State private var latestIPAURL: URL?
+    @State private var updateAvailable = false
+    @Environment(\.openURL) private var openURL
 
 
     var body: some View {
@@ -110,6 +115,39 @@ struct SettingsView: View {
             } header: {
                 SettingsCardHeader(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver")
             }
+
+            Section {
+                HStack {
+                    Text("Installed version".loc)
+                    Spacer()
+                    Text(installedVersion)
+                        .foregroundStyle(.secondary)
+                }
+                Button {
+                    Task { await checkForUpdates() }
+                } label: {
+                    if isCheckingForUpdates {
+                        ProgressView("Checking for updates…".loc)
+                    } else {
+                        Text("Check for Updates".loc)
+                    }
+                }
+                .disabled(isCheckingForUpdates)
+
+                if !updateMessage.isEmpty {
+                    Text(updateMessage)
+                        .font(.footnote)
+                        .foregroundStyle(updateAvailable ? Color.accentColor : Color.secondary)
+                }
+
+                if updateAvailable, let latestIPAURL {
+                    Button("Download Update".loc) {
+                        openURL(latestIPAURL)
+                    }
+                }
+            } header: {
+                SettingsCardHeader(title: "App Updates".loc, systemImage: "arrow.down.app.fill")
+            }
         }
         .scrollContentBackground(.hidden)
         .listStyle(.insetGrouped)
@@ -162,7 +200,102 @@ struct SettingsView: View {
         }
         }
     }
-    
+
+    private var installedVersion: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+        return build.map { "\(version) (\($0))" } ?? version
+    }
+
+    private var installedMarketingVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
+    }
+
+    private func checkForUpdates() async {
+        guard let url = URL(string: "https://api.github.com/repos/TqzDev/GetMoreRam/releases/latest") else { return }
+        isCheckingForUpdates = true
+        updateMessage = ""
+        latestIPAURL = nil
+        updateAvailable = false
+        defer { isCheckingForUpdates = false }
+
+        do {
+            var request = URLRequest(url: url)
+            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            request.setValue("GetMoreRam", forHTTPHeaderField: "User-Agent")
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
+                throw UpdateCheckError.invalidResponse
+            }
+
+            let release = try JSONDecoder().decode(GitHubRelease.self, from: data)
+            let releaseVersion = release.tagName.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
+            guard let ipaURL = release.assets.first(where: { $0.name == "GetMoreRam.ipa" })?.browserDownloadURL,
+                  let parsedIPAURL = URL(string: ipaURL),
+                  parsedIPAURL.scheme == "https", parsedIPAURL.host == "github.com",
+                  let current = versionComponents(installedMarketingVersion),
+                  let latest = versionComponents(releaseVersion) else {
+                throw UpdateCheckError.releaseDataMissing
+            }
+
+            latestIPAURL = parsedIPAURL
+            updateAvailable = isVersion(latest, newerThan: current)
+            updateMessage = updateAvailable
+                ? "Update available: %@".loc.replacingOccurrences(of: "%@", with: releaseVersion)
+                : "No newer release available. Latest version: %@".loc.replacingOccurrences(of: "%@", with: releaseVersion)
+        } catch {
+            updateMessage = "Unable to check for updates: %@".loc.replacingOccurrences(of: "%@", with: error.localizedDescription)
+        }
+    }
+
+    private func versionComponents(_ version: String) -> [Int]? {
+        let components = version.split(separator: ".").compactMap { Int($0) }
+        return components.count == version.split(separator: ".").count ? components : nil
+    }
+
+    private func isVersion(_ candidate: [Int], newerThan current: [Int]) -> Bool {
+        for index in 0..<max(candidate.count, current.count) {
+            let candidatePart = index < candidate.count ? candidate[index] : 0
+            let currentPart = index < current.count ? current[index] : 0
+            if candidatePart != currentPart { return candidatePart > currentPart }
+        }
+        return false
+    }
+
+    private struct GitHubRelease: Decodable {
+        let tagName: String
+        let assets: [Asset]
+
+        enum CodingKeys: String, CodingKey {
+            case tagName = "tag_name"
+            case assets
+        }
+
+        struct Asset: Decodable {
+            let name: String
+            let browserDownloadURL: String
+
+            enum CodingKeys: String, CodingKey {
+                case name
+                case browserDownloadURL = "browser_download_url"
+            }
+        }
+    }
+
+    private enum UpdateCheckError: LocalizedError {
+        case invalidResponse
+        case releaseDataMissing
+
+        var errorDescription: String? {
+            switch self {
+            case .invalidResponse:
+                return "GitHub returned an invalid response."
+            case .releaseDataMissing:
+                return "The latest release does not contain a valid version and GetMoreRam.ipa file."
+            }
+        }
+    }
+
     var loginModal: some View {
         NavigationStack {
             Form {
