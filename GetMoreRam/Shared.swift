@@ -121,6 +121,11 @@ extension String: @retroactive LocalizedError {
         "Copy Response": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01} response",
         "No server response": "\u{e22}\u{e31}\u{e07}\u{e44}\u{e21}\u{e48}\u{e21}\u{e35}\u{e01}\u{e32}\u{e23}\u{e15}\u{e2d}\u{e1a}\u{e01}\u{e25}\u{e31}\u{e1a}\u{e08}\u{e32}\u{e01}\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}",
         "Please Login First": "กรุณาเข้าสู่ระบบก่อน",
+        "Reason:": "สาเหตุ:",
+        "Suggestion:": "คำแนะนำ:",
+        "Domain:": "โดเมน:",
+        "Code:": "รหัส:",
+        "Underlying:": "ข้อผิดพลาดที่เกิดจาก:",
         "Provisioning profile": "โปรไฟล์ provisioning",
         "Entitlement": "สิทธิ์",
         "Automatic sign-in completed without a valid session.": "เข้าสู่ระบบอัตโนมัติแล้ว แต่ยังไม่มีเซสชันที่ใช้งานได้",
@@ -342,28 +347,28 @@ extension Error {
         var lines: [String] = []
         
         if let description = localizedError?.errorDescription, !description.isEmpty {
-            lines.append(description)
+            lines.append(description.loc)
         } else {
             let nsError = self as NSError
-            lines.append(nsError.localizedDescription)
+            lines.append(nsError.localizedDescription.loc)
         }
         
         if let failureReason = localizedError?.failureReason, !failureReason.isEmpty {
-            lines.append("Reason: \(failureReason)")
+            lines.append("Reason:".loc + " \(failureReason.loc)")
         }
         
         if let recoverySuggestion = localizedError?.recoverySuggestion, !recoverySuggestion.isEmpty {
-            lines.append("Suggestion: \(recoverySuggestion)")
+            lines.append("Suggestion:".loc + " \(recoverySuggestion.loc)")
         }
         
         let nsError = self as NSError
         if nsError.domain != NSCocoaErrorDomain || nsError.code != 0 {
-            lines.append("Domain: \(nsError.domain)")
-            lines.append("Code: \(nsError.code)")
+            lines.append("Domain:".loc + " \(nsError.domain)")
+            lines.append("Code:".loc + " \(nsError.code)")
         }
         
         if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? Error {
-            lines.append("Underlying: \(underlying.detailedDescription)")
+            lines.append("Underlying:".loc + " \(underlying.detailedDescription)")
         }
         
         return lines.joined(separator: "\n")
