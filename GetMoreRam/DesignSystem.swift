@@ -34,9 +34,14 @@ enum GMRDesign {
 }
 
 struct GMRSectionCard<Content: View>: View {
+    @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
     private let title: String?
     private let systemImage: String?
     private let content: Content
+
+    private var accentColor: Color {
+        GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent
+    }
 
     init(
         title: String? = nil,
@@ -55,7 +60,7 @@ struct GMRSectionCard<Content: View>: View {
                     if let systemImage {
                         Image(systemName: systemImage)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(GMRDesign.accent)
+                            .foregroundStyle(accentColor)
                             .frame(width: 24, height: 24)
                     }
                     Text(title)
@@ -101,12 +106,13 @@ struct GMREmptyState: View {
     let title: String
     let message: String
     let systemImage: String
+    @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
 
     var body: some View {
         VStack(spacing: GMRDesign.Space.small) {
             Image(systemName: systemImage)
                 .font(.system(size: 26, weight: .regular))
-                .foregroundStyle(GMRDesign.accent)
+                .foregroundStyle(GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent)
                 .padding(.bottom, GMRDesign.Space.xSmall)
             Text(title)
                 .font(.headline)

@@ -9,6 +9,11 @@ import UIKit
 
 struct AppIDEditView : View {
     @StateObject var viewModel : AppIDModel
+    @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
+
+    private var accentColor: Color {
+        GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent
+    }
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -31,7 +36,7 @@ struct AppIDEditView : View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(GMRDesign.accent)
+                .tint(accentColor)
 
                 Button(role: .destructive) {
                     Task { await removeIncreasedMemoryLimit() }
@@ -53,7 +58,7 @@ struct AppIDEditView : View {
             GMRSectionCard {
                 HStack {
                     Image(systemName: "text.alignleft")
-                        .foregroundStyle(GMRDesign.accent)
+                        .foregroundStyle(accentColor)
                     Text("Server Response".loc)
                         .font(.headline)
                     Spacer(minLength: 0)
@@ -67,7 +72,7 @@ struct AppIDEditView : View {
                     .disabled(viewModel.result.isEmpty)
                     .accessibilityLabel(responseCopied ? "Copied".loc : "Copy Response".loc)
                     .buttonStyle(.bordered)
-                    .tint(GMRDesign.accent)
+                    .tint(accentColor)
                 }
                 Text(viewModel.result.isEmpty ? "No server response".loc : viewModel.result)
                     .font(.system(.footnote, design: .monospaced))
@@ -124,7 +129,7 @@ struct AppIDEditView : View {
         do {
             let isEnabled = try await viewModel.check()
             if isEnabled {
-                infoInfo = "Congratulations🎉! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect.".loc
+                infoInfo = "Congratulations! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect.".loc
                 infoShow = true
             } else {
                 infoInfo = "Increased Memory Limit has NOT been enabled for this App ID.".loc
@@ -141,6 +146,11 @@ struct AppIDEditView : View {
 
 struct AppIDView : View {
     @StateObject var viewModel : AppIDViewModel
+    @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
+
+    private var accentColor: Color {
+        GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent
+    }
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -167,9 +177,9 @@ struct AppIDView : View {
                                 HStack(spacing: GMRDesign.Space.medium) {
                                     Image(systemName: "app.badge")
                                         .font(.title3.weight(.medium))
-                                        .foregroundStyle(GMRDesign.accent)
+                                        .foregroundStyle(accentColor)
                                         .frame(width: 44, height: 44)
-                                        .background(GMRDesign.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        .background(accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                                     VStack(alignment: .leading, spacing: GMRDesign.Space.xSmall) {
                                         Text(appID.appID.name.isEmpty ? appID.bundleID : appID.appID.name)

@@ -12,11 +12,16 @@ import SideSign
 private struct SettingsCardHeader: View {
     let title: String
     let systemImage: String
+    @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
+
+    private var accentColor: Color {
+        GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent
+    }
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: systemImage)
-                .foregroundStyle(GMRDesign.accent)
+                .foregroundStyle(accentColor)
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
@@ -94,6 +99,7 @@ struct SettingsView: View {
     @EnvironmentObject private var sharedModel : SharedModel
     @AppStorage("appTheme") private var appTheme = "light"
     @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
+    @State private var isAccentPaletteExpanded = false
     @AppStorage("appLanguage") private var appLanguage = "en"
     @AppStorage("AnisetteConfigMode") private var anisetteConfigMode = "serverList"
     @AppStorage("AnisetteSerialMode") private var anisetteSerialMode = "auto"
@@ -115,6 +121,10 @@ struct SettingsView: View {
     @State private var isLoadingAnisetteServers = false
     @Environment(\.openURL) private var openURL
 
+    private var accentColor: Color {
+        GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent
+    }
+
 
     var body: some View {
         NavigationStack {
@@ -132,7 +142,7 @@ struct SettingsView: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(GMRDesign.accent)
+                        .tint(accentColor)
 
                         Button {
                             isImportingSideStoreAccount = true
@@ -141,7 +151,7 @@ struct SettingsView: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.bordered)
-                        .tint(GMRDesign.accent)
+                        .tint(accentColor)
                         .disabled(viewModel.isLoginInProgress)
 
                         Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.".loc)
@@ -158,15 +168,45 @@ struct SettingsView: View {
                     }
                     Divider().overlay(GMRDesign.separator)
                     VStack(alignment: .leading, spacing: GMRDesign.Space.small) {
-                        Text("Accent Color".loc)
-                            .font(.body)
-                            .foregroundStyle(.primary)
-                        LazyVGrid(
-                            columns: Array(repeating: GridItem(.flexible(), spacing: GMRDesign.Space.small), count: 4),
-                            spacing: GMRDesign.Space.medium
-                        ) {
-                            ForEach(AccentColorPalette.options) { option in
-                                accentColorButton(option)
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                isAccentPaletteExpanded.toggle()
+                            }
+                        } label: {
+                            HStack(spacing: GMRDesign.Space.small) {
+                                Text("Accent Color".loc)
+                                    .font(.body)
+                                    .foregroundStyle(.primary)
+                                Spacer(minLength: GMRDesign.Space.small)
+                                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                    .fill(accentColor)
+                                    .frame(width: 22, height: 22)
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                            .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                                    }
+                                Text(appAccentColorHex.uppercased())
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(.secondary)
+                                Image(systemName: "chevron.down")
+                                    .font(.caption.weight(.semibold))
+                                    .rotationEffect(.degrees(isAccentPaletteExpanded ? 180 : 0))
+                                    .foregroundStyle(.tertiary)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(isAccentPaletteExpanded ? "Hide color choices".loc : "Show color choices".loc)
+
+                        if isAccentPaletteExpanded {
+                            LazyVGrid(
+                                columns: Array(repeating: GridItem(.flexible(), spacing: GMRDesign.Space.small), count: 4),
+                                spacing: GMRDesign.Space.medium
+                            ) {
+                                ForEach(AccentColorPalette.options) { option in
+                                    accentColorButton(option)
+                                }
                             }
                         }
                     }
@@ -181,7 +221,7 @@ struct SettingsView: View {
                     HStack(spacing: GMRDesign.Space.small) {
                         Image(systemName: "server.rack")
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(GMRDesign.accent)
+                            .foregroundStyle(accentColor)
                             .frame(width: 24, height: 24)
                         Text("Anisette Server Settings".loc)
                             .font(.headline)
@@ -205,7 +245,7 @@ struct SettingsView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.bordered)
-                        .tint(GMRDesign.accent)
+                        .tint(accentColor)
                         .disabled(isLoadingAnisetteServers)
                         .accessibilityLabel((anisetteConfigMode == "serverList" ? "Refresh" : "Fetch").loc)
                     }
@@ -214,7 +254,7 @@ struct SettingsView: View {
                         Text("Custom".loc).tag("custom")
                     }
                     .pickerStyle(.segmented)
-                    .tint(GMRDesign.accent)
+                    .tint(accentColor)
 
                     if anisetteConfigMode == "serverList" {
                         if anisetteServers.isEmpty {
@@ -236,7 +276,7 @@ struct SettingsView: View {
                                 }
                             }
                             .pickerStyle(.menu)
-                            .tint(GMRDesign.accent)
+                            .tint(accentColor)
                         }
 
                         GMRValueRow(title: "Server URL".loc, value: sharedModel.anisetteServerURL, monospaced: true)
@@ -275,7 +315,7 @@ struct SettingsView: View {
                         HStack {
                             if isCheckingForUpdates {
                                 ProgressView()
-                                    .tint(GMRDesign.accent)
+                                    .tint(accentColor)
                             }
                             Text("Check for Updates".loc)
                             Spacer(minLength: 0)
@@ -285,13 +325,13 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
-                    .tint(GMRDesign.accent)
+                    .tint(accentColor)
                     .disabled(isCheckingForUpdates)
 
                     if !updateMessage.isEmpty {
                         Text(updateMessage)
                             .font(.subheadline)
-                            .foregroundStyle(updateAvailable ? GMRDesign.accent : Color.secondary)
+                            .foregroundStyle(updateAvailable ? accentColor : Color.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -303,7 +343,7 @@ struct SettingsView: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(GMRDesign.accent)
+                        .tint(accentColor)
                     }
                 }
 
@@ -399,10 +439,13 @@ struct SettingsView: View {
 
         return Button {
             appAccentColorHex = option.hex
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isAccentPaletteExpanded = false
+            }
         } label: {
             VStack(spacing: GMRDesign.Space.xSmall) {
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(GMRDesign.color(hex: option.hex) ?? GMRDesign.accent)
+                    .fill(GMRDesign.color(hex: option.hex) ?? accentColor)
                     .aspectRatio(1, contentMode: .fit)
                     .overlay {
                         if isSelected {
@@ -441,7 +484,7 @@ struct SettingsView: View {
             Spacer(minLength: 8)
             Picker(title, selection: selection, content: content)
                 .pickerStyle(.menu)
-                .tint(GMRDesign.accent)
+                .tint(accentColor)
         }
         .frame(minHeight: 44)
     }
@@ -568,7 +611,7 @@ struct SettingsView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(GMRDesign.accent)
+                        .tint(accentColor)
                         .disabled(continueButtonDisabled)
                     }
                 }
@@ -593,7 +636,7 @@ struct SettingsView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(GMRDesign.accent)
+                        .tint(accentColor)
                         .disabled(continueButtonDisabled)
                     }
                 }
@@ -670,9 +713,9 @@ struct SettingsView: View {
                         HStack(spacing: GMRDesign.Space.medium) {
                             Image(systemName: "person.3.sequence.fill")
                                 .font(.title3)
-                                .foregroundStyle(GMRDesign.accent)
+                                .foregroundStyle(accentColor)
                                 .frame(width: 44, height: 44)
-                                .background(GMRDesign.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .background(accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                             VStack(alignment: .leading, spacing: GMRDesign.Space.xSmall) {
                                 Text(team.name)

@@ -12,14 +12,19 @@ struct ModernTabHeader: View {
     let title: String
     let systemImage: String
     var trailingText: String? = nil
+    @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
+
+    private var accentColor: Color {
+        GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent
+    }
 
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: systemImage)
                 .font(.title3.weight(.bold))
-                .foregroundStyle(GMRDesign.accent)
+                .foregroundStyle(accentColor)
                 .frame(width: 42, height: 42)
-                .background(GMRDesign.accent.opacity(0.11), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(accentColor.opacity(0.11), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             Text(title)
                 .font(.title2.weight(.bold))
@@ -31,10 +36,10 @@ struct ModernTabHeader: View {
             if let trailingText {
                 Text(trailingText)
                     .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(GMRDesign.accent)
+                    .foregroundStyle(accentColor)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
-                    .background(GMRDesign.accent.opacity(0.10), in: Capsule())
+                    .background(accentColor.opacity(0.10), in: Capsule())
             }
         }
         .padding(14)
@@ -82,7 +87,7 @@ struct ContentView: View {
 
         .environmentObject(DataManager.shared.model)
         .preferredColorScheme(appTheme == "light" ? .light : .dark)
-        .tint(GMRDesign.accent)
+        .tint(GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent)
         .toolbarBackground(.visible, for: .tabBar)
         .accessibilityIdentifier("app-language-\(appLanguage)")
         .onAppear {
