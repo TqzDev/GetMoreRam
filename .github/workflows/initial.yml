@@ -1,5 +1,5 @@
 name: Stable
-run-name: '1.2 release'
+run-name: '1.2'
 
 on:
   push:
