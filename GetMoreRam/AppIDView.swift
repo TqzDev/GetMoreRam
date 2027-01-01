@@ -216,7 +216,6 @@ struct AppIDView : View {
                 didAutomaticallyRefresh = true
                 await refreshButtonClicked()
             }
-            .refreshable { await refreshButtonClicked() }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
