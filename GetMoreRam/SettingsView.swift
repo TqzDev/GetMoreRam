@@ -27,7 +27,7 @@ private struct SettingsCardHeader: View {
 private struct SettingsSectionSpacing: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *) {
-            content.listSectionSpacing(12)
+            content.listSectionSpacing(24)
         } else {
             content
         }
