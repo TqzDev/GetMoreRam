@@ -23,8 +23,8 @@ struct GrandSlamHeadersTests {
     @Test
     func defaultGrandSlamHeadersIncludeAppIdentity() {
         let headers = SideSignHeaders()
-        #expect(headers.grandSlam.clientBundleID == "com.tqzdev.gmr")
-        #expect(headers.grandSlam.clientAppName == "Get More Ram")
+        #expect(headers.grandSlam.clientBundleID == "com.apple.dt.Xcode")
+        #expect(headers.grandSlam.clientAppName == "Xcode")
     }
 
     @Test
@@ -51,15 +51,15 @@ struct GrandSlamHeadersTests {
             anisetteData: sampleAnisetteData()
         )
         #expect(request.url == Constants.URLs.grandSlamAuth)
-        #expect(request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id") == "com.tqzdev.gmr")
-        #expect(request.value(forHTTPHeaderField: "X-Apple-Client-App-Name") == "Get More Ram")
+        #expect(request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id") == "com.apple.dt.Xcode")
+        #expect(request.value(forHTTPHeaderField: "X-Apple-Client-App-Name") == "Xcode")
     }
 
     @Test
     func authenticationInitPayloadIncludesConfiguredAppNameInCpd() throws {
         let portal = DeveloperPortal()
         let clientDictionary = portal.makeAuthenticationClientDictionary(anisetteData: sampleAnisetteData())
-        #expect(clientDictionary["capp"] as? String == "Get More Ram")
+        #expect(clientDictionary["capp"] as? String == "Xcode")
 
         let request = try portal.makeAuthenticationRequest(
             parameters: ["o": "init", "u": "user@example.com", "cpd": clientDictionary],
@@ -70,7 +70,7 @@ struct GrandSlamHeadersTests {
         let requestPayload = try #require(plist["Request"] as? [String: any Sendable])
         let cpd = try #require(requestPayload["cpd"] as? [String: any Sendable])
         #expect(requestPayload["o"] as? String == "init")
-        #expect(cpd["capp"] as? String == "Get More Ram")
+        #expect(cpd["capp"] as? String == "Xcode")
     }
 
     @Test

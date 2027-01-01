@@ -103,8 +103,8 @@ struct SideSignTests {
     @Test
     func grandSlamHeadersDefaultsAndLegacyDecoding() throws {
         let defaults = SideSignHeaders.GrandSlam()
-        #expect(defaults.clientAppName == "Get More Ram")
-        #expect(defaults.clientBundleID == "com.tqzdev.gmr")
+        #expect(defaults.clientAppName == "Xcode")
+        #expect(defaults.clientBundleID == "com.apple.dt.Xcode")
 
         let legacyJSON = """
         {
