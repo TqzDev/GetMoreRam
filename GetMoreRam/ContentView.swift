@@ -30,7 +30,7 @@ struct ModernTabHeader: View {
 
             if let trailingText {
                 Text(trailingText)
-                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .font(.subheadline.monospacedDigit())
                     .foregroundStyle(Color.accentColor)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
@@ -183,7 +183,7 @@ private struct LogsView: View {
                         } label: {
                             Label(copied ? "Copied".loc : "Copy".loc,
                                   systemImage: copied ? "checkmark" : "doc.on.doc")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(Color.accentColor.opacity(0.10), in: Capsule())

@@ -162,7 +162,7 @@ struct AppIDView : View {
 
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(appID.appID.name.isEmpty ? appID.bundleID : appID.appID.name)
-                                        .font(.headline)
+                                        .font(.body)
                                         .foregroundStyle(.primary)
                                         .lineLimit(1)
                                     Text(appID.bundleID)
@@ -186,7 +186,7 @@ struct AppIDView : View {
                 } header: {
                     HStack {
                         Text("App IDs".loc)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline)
                             .foregroundStyle(.primary)
                         Spacer()
                         Button {

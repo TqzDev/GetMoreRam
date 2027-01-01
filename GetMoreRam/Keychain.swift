@@ -112,13 +112,7 @@ public class Keychain
     
     public func reset()
     {
-        self.appleIDEmailAddress = nil
-        self.appleIDPassword = nil
-        self.developerPortalSessionData = nil
-        self.developerPortalAccountData = nil
-        self.developerPortalTeamData = nil
-        self.signingCertificatePrivateKey = nil
-        self.signingCertificateSerialNumber = nil
+        self.resetPreservingAppleCredentials()
     }
 
     public func resetPreservingAppleCredentials()

@@ -174,9 +174,16 @@ struct SettingsView: View {
                     Text("Auto Generated".loc).tag("auto")
                     Text("Enter Manually".loc).tag("manual")
                 }
-                if anisetteSerialMode == "manual" {
-                    headerFieldRow(title: "Serial Number".loc, headerKey: "X-Apple-I-SRL-NO", text: $sharedModel.anisetteSerialNumber, placeholder: "Serial Number".loc)
-                }
+                headerFieldRow(
+                    title: "Serial Number".loc,
+                    headerKey: "X-Apple-I-SRL-NO",
+                    text: Binding(
+                        get: { anisetteSerialMode == "auto" ? sharedModel.resolvedAnisetteSerialNumber : sharedModel.anisetteSerialNumber },
+                        set: { if anisetteSerialMode == "manual" { sharedModel.anisetteSerialNumber = $0 } }
+                    ),
+                    placeholder: "Serial Number".loc
+                )
+                .disabled(anisetteSerialMode == "auto")
             } header: {
                 HStack {
                     SettingsCardHeader(title: "Anisette Server Settings".loc, systemImage: "server.rack")
