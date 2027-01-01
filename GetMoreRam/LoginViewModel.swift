@@ -153,7 +153,7 @@ class LoginViewModel: ObservableObject {
                     logs += "GrandSlam init client app header: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
                     logs += "GrandSlam init client bundle ID header: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
                     let configuredSerial = DataManager.shared.model.anisetteSerialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let serialSource = (configuredSerial.isEmpty || configuredSerial == "0") ? "generated synthetic" : "Settings"
+                    let serialSource = (DataManager.shared.model.anisetteSerialMode == "manual" && !configuredSerial.isEmpty && configuredSerial != "0") ? "Settings" : "generated synthetic"
                     logs += "Anisette provisioning serial source: \(serialSource) (value hidden)\n"
                     logs += "GrandSlam init serial source: same as provisioning (value hidden)\n"
                     logs += "GrandSlam User-Agent: \(DeveloperPortal.shared.customHeaders.grandSlam.userAgent)\n"

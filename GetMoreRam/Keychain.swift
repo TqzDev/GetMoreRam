@@ -120,6 +120,23 @@ public class Keychain
         self.signingCertificatePrivateKey = nil
         self.signingCertificateSerialNumber = nil
     }
+
+    public func resetPreservingAppleCredentials()
+    {
+        self.developerPortalSessionData = nil
+        self.developerPortalAccountData = nil
+        self.developerPortalTeamData = nil
+        self.signingCertificatePrivateKey = nil
+        self.signingCertificateSerialNumber = nil
+        self.signingCertificate = nil
+        self.signingCertificatePassword = nil
+        self.patreonAccessToken = nil
+        self.patreonRefreshToken = nil
+        self.patreonCreatorAccessToken = nil
+        self.patreonAccountID = nil
+        self.identifier = nil
+        self.adiPb = nil
+    }
 }
 
 fileprivate struct SystemKeychain {

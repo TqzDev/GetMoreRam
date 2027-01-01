@@ -62,9 +62,11 @@ struct SettingsView: View {
     @AppStorage("appTheme") private var appTheme = "light"
     @AppStorage("appLanguage") private var appLanguage = "en"
     @AppStorage("AnisetteConfigMode") private var anisetteConfigMode = "serverList"
+    @AppStorage("AnisetteSerialMode") private var anisetteSerialMode = "auto"
     
     @State private var errorShow = false
     @State private var errorInfo = ""
+    @State private var cleanupComplete = false
     @State private var importResultShow = false
     @State private var importResultInfo = ""
     @State private var isImportingSideStoreAccount = false
@@ -162,36 +164,35 @@ struct SettingsView: View {
                     headerValueRow(title: "Client Info".loc, value: sharedModel.anisetteClientInfo)
                     headerValueRow(title: "User Agent".loc, value: sharedModel.anisetteUA)
 
-                    Button {
-                        Task { await refreshAnisetteServerCatalog() }
-                    } label: {
-                        if isLoadingAnisetteServers {
-                            ProgressView("Loading Server List".loc)
-                        } else {
-                            Label("Refresh Server List".loc, systemImage: "arrow.clockwise")
-                        }
-                    }
-                    .disabled(isLoadingAnisetteServers)
                 } else {
                     headerFieldRow(title: "Server URL".loc, headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
                     headerFieldRow(title: "Client Info".loc, headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
                     headerFieldRow(title: "User Agent".loc, headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
-                    Button("Fetch From Anisette Server".loc) {
-                        Task { await fetchClientInfo() }
-                    }
                 }
 
-                headerFieldRow(
-                    title: "Provisioning Serial Number".loc,
-                    headerKey: "X-Apple-I-SRL-NO",
-                    text: $sharedModel.anisetteSerialNumber,
-                    placeholder: "Auto-generated synthetic serial".loc
-                )
-                Text("Provisioning serial is sent to Apple. Leave blank to generate and reuse a synthetic serial.".loc)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                Picker("Serial Number".loc, selection: $anisetteSerialMode) {
+                    Text("Auto Generated".loc).tag("auto")
+                    Text("Enter Manually".loc).tag("manual")
+                }
+                if anisetteSerialMode == "manual" {
+                    headerFieldRow(title: "Serial Number".loc, headerKey: "X-Apple-I-SRL-NO", text: $sharedModel.anisetteSerialNumber, placeholder: "Serial Number".loc)
+                }
             } header: {
-                SettingsCardHeader(title: "Anisette Server Settings".loc, systemImage: "server.rack")
+                HStack {
+                    SettingsCardHeader(title: "Anisette Server Settings".loc, systemImage: "server.rack")
+                    Spacer()
+                    Button {
+                        if anisetteConfigMode == "serverList" {
+                            Task { await refreshAnisetteServerCatalog() }
+                        } else {
+                            Task { await fetchClientInfo() }
+                        }
+                    } label: {
+                        Label((anisetteConfigMode == "serverList" ? "Refresh" : "Fetch").loc,
+                              systemImage: anisetteConfigMode == "serverList" ? "arrow.clockwise" : "arrow.down.circle")
+                    }
+                    .disabled(isLoadingAnisetteServers)
+                }
             } footer: {
                 Text((anisetteConfigMode == "serverList"
                     ? "Server List Mode Help"
@@ -204,6 +205,11 @@ struct SettingsView: View {
                 }
             } header: {
                 SettingsCardHeader(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver")
+            }
+            .alert("Clean Up Keychain".loc, isPresented: $cleanupComplete) {
+                Button("OK".loc, role: .cancel) { }
+            } message: {
+                Text("Please exit the app to finish cleanup.".loc)
             }
 
             Section {
@@ -498,7 +504,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(title)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: 15))
                 .foregroundColor(.primary)
                 Spacer()
                 Text(headerKey)
@@ -540,7 +546,7 @@ struct SettingsView: View {
     private func headerValueRow(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 15, weight: .bold))
+                .font(.system(size: 15))
                 .foregroundStyle(.primary)
             Text(value)
                 .font(.system(size: 12, design: .monospaced))
@@ -639,10 +645,14 @@ struct SettingsView: View {
     }
     
     func cleanUp() {
+        if !viewModel.appleID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            Keychain.shared.appleIDEmailAddress = viewModel.appleID.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        if !viewModel.password.isEmpty {
+            Keychain.shared.appleIDPassword = viewModel.password
+        }
         Keychain.shared.adiPb = nil
         Keychain.shared.identifier = nil
-        Keychain.shared.appleIDPassword = nil
-        Keychain.shared.appleIDEmailAddress = nil
         sharedModel.session = nil
         sharedModel.account = nil
         sharedModel.team = nil
@@ -651,6 +661,8 @@ struct SettingsView: View {
         viewModel.teamSelectionShow = false
         email = ""
         teamId = ""
+        Keychain.shared.resetPreservingAppleCredentials()
+        cleanupComplete = true
     }
     
     func importSideStoreAccount(_ result: Result<[URL], Error>) {

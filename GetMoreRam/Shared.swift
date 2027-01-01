@@ -163,6 +163,12 @@ extension String: @retroactive LocalizedError {
         "Anisette user agent:": "User Agent ของ Anisette:",
         "Provisioning Serial Number": "Serial Number สำหรับ provisioning",
         "Auto-generated synthetic serial": "สร้าง serial สังเคราะห์อัตโนมัติ",
+        "Serial Number": "Serial Number",
+        "Auto Generated": "สร้างอัตโนมัติ",
+        "Enter Manually": "กรอกเอง",
+        "Refresh": "รีเฟรช",
+        "Fetch": "ดึงข้อมูล",
+        "Please exit the app to finish cleanup.": "ล้างข้อมูลแล้ว โปรดออกจากแอปเพื่อดำเนินการให้เสร็จ",
         "Provisioning serial is sent to Apple. Leave blank to generate and reuse a synthetic serial.": "Serial Number นี้จะส่งไปยัง Apple เว้นว่างเพื่อสร้างและใช้ serial สังเคราะห์ค่าเดิมซ้ำ",
         "App ID activity": "กิจกรรมของ App ID",
         "App:": "แอป:",
@@ -194,13 +200,16 @@ class SharedModel: ObservableObject {
     @AppStorage("AnisetteServer") var anisetteServerURL = "https://ani.jkcoxson.com"
     @AppStorage("AnisetteClientInfo") var anisetteClientInfo = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
     @AppStorage("AnisetteUA") var anisetteUA = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+    @AppStorage("AnisetteSerialMode") var anisetteSerialMode = "auto"
     @AppStorage("AnisetteSerialNumber") var anisetteSerialNumber = ""
     @AppStorage("AnisetteSyntheticSerialNumber") private var anisetteSyntheticSerialNumber = ""
     @AppStorage("AnisetteProvisioningServer") var anisetteProvisioningServer = ""
     var anisetteHeader: AnisetteRequestHeaders?
     var resolvedAnisetteSerialNumber: String {
         let configuredSerial = anisetteSerialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard configuredSerial.isEmpty || configuredSerial == "0" else { return configuredSerial }
+        if anisetteSerialMode == "manual", !configuredSerial.isEmpty, configuredSerial != "0" {
+            return configuredSerial
+        }
 
         if anisetteSyntheticSerialNumber.isEmpty {
             let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
