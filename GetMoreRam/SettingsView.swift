@@ -330,7 +330,7 @@ struct SettingsView: View {
                     cancelSideStoreFilePassword()
                 }
             } message: {
-                Text("This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.".loc)
+                Text(encryptedSideStorePasswordMessage)
             }
             .fileImporter(
                 isPresented: $isImportingSideStoreAccount,
@@ -365,6 +365,10 @@ struct SettingsView: View {
 
     private var debuggingLines: [String] {
         viewModel.logs.split(whereSeparator: \.isNewline).map(String.init)
+    }
+
+    private var encryptedSideStorePasswordMessage: String {
+        "This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.".loc
     }
 
     private func settingsPickerRow<SelectionValue: Hashable, PickerContent: View>(
