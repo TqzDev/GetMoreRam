@@ -24,6 +24,35 @@ private struct SettingsCardHeader: View {
     }
 }
 
+private struct AnisetteServerCatalog: Decodable {
+    let servers: [AnisetteServer]
+}
+
+private struct AnisetteServer: Decodable, Identifiable {
+    let name: String
+    let address: String
+    let kind: Int
+
+    var id: String { address }
+}
+
+private enum AnisetteSettingsError: LocalizedError {
+    case invalidCatalogURL
+    case catalogRequestFailed(Int)
+    case emptyCatalog
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidCatalogURL:
+            return "The official server list URL is invalid.".loc
+        case .catalogRequestFailed(let status):
+            return String(format: "Unable to load server list (HTTP %d).".loc, status)
+        case .emptyCatalog:
+            return "The server list has no usable HTTPS servers.".loc
+        }
+    }
+}
+
 struct SettingsView: View {
 
     @State var email = ""
@@ -32,6 +61,7 @@ struct SettingsView: View {
     @EnvironmentObject private var sharedModel : SharedModel
     @AppStorage("appTheme") private var appTheme = "light"
     @AppStorage("appLanguage") private var appLanguage = "en"
+    @AppStorage("AnisetteConfigMode") private var anisetteConfigMode = "serverList"
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -45,6 +75,8 @@ struct SettingsView: View {
     @State private var updateMessage = ""
     @State private var latestIPAURL: URL?
     @State private var updateAvailable = false
+    @State private var anisetteServers: [AnisetteServer] = []
+    @State private var isLoadingAnisetteServers = false
     @Environment(\.openURL) private var openURL
 
 
@@ -98,14 +130,62 @@ struct SettingsView: View {
             }
 
             Section {
-                headerFieldRow(title: "Server URL".loc, headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
-                headerFieldRow(title: "Client Info".loc, headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
-                headerFieldRow(title: "User Agent".loc, headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
-                Button("Fetch From Anisette Server".loc) {
-                    Task { await fetchClientInfo() }
+                Picker("Configuration Mode".loc, selection: $anisetteConfigMode) {
+                    Text("Server List".loc).tag("serverList")
+                    Text("Custom".loc).tag("custom")
+                }
+
+                if anisetteConfigMode == "serverList" {
+                    if anisetteServers.isEmpty {
+                        Text("No servers are loaded. Refresh the list to try again.".loc)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Picker("Server".loc, selection: Binding(
+                            get: { sharedModel.anisetteServerURL },
+                            set: { newAddress in
+                                sharedModel.anisetteServerURL = newAddress
+                                Task { await fetchClientInfo(from: newAddress, expectedMode: "serverList") }
+                            }
+                        )) {
+                            ForEach(anisetteServers) { server in
+                                Text(server.name).tag(server.address)
+                            }
+                        }
+                    }
+
+                    Text(sharedModel.anisetteServerURL)
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+
+                    headerValueRow(title: "Client Info".loc, value: sharedModel.anisetteClientInfo)
+                    headerValueRow(title: "User Agent".loc, value: sharedModel.anisetteUA)
+
+                    Button {
+                        Task { await refreshAnisetteServerCatalog() }
+                    } label: {
+                        if isLoadingAnisetteServers {
+                            ProgressView("Loading Server List".loc)
+                        } else {
+                            Label("Refresh Server List".loc, systemImage: "arrow.clockwise")
+                        }
+                    }
+                    .disabled(isLoadingAnisetteServers)
+                } else {
+                    headerFieldRow(title: "Server URL".loc, headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
+                    headerFieldRow(title: "Client Info".loc, headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
+                    headerFieldRow(title: "User Agent".loc, headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
+                    Button("Fetch From Anisette Server".loc) {
+                        Task { await fetchClientInfo() }
+                    }
                 }
             } header: {
                 SettingsCardHeader(title: "Anisette Server Settings".loc, systemImage: "server.rack")
+            } footer: {
+                Text((anisetteConfigMode == "serverList"
+                    ? "Server List Mode Help"
+                    : "Custom Anisette Mode Help").loc)
             }
 
             Section {
@@ -197,6 +277,14 @@ struct SettingsView: View {
             if appTheme == "black" { appTheme = "dark" }
             email = sharedModel.account?.appleID ?? Keychain.shared.appleIDEmailAddress ?? ""
             teamId = sharedModel.team?.identifier ?? ""
+            if anisetteConfigMode == "serverList" {
+                Task { await refreshAnisetteServerCatalog() }
+            }
+        }
+        .onChange(of: anisetteConfigMode) { newMode in
+            if newMode == "serverList" {
+                Task { await refreshAnisetteServerCatalog() }
+            }
         }
         }
     }
@@ -438,6 +526,62 @@ struct SettingsView: View {
         }
 
     }
+
+    private func headerValueRow(title: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(.primary)
+            Text(value)
+                .font(.system(size: 12, design: .monospaced))
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func refreshAnisetteServerCatalog() async {
+        guard !isLoadingAnisetteServers else { return }
+        guard anisetteConfigMode == "serverList" else { return }
+        isLoadingAnisetteServers = true
+        defer { isLoadingAnisetteServers = false }
+
+        do {
+            guard let url = URL(string: "https://raw.githubusercontent.com/SideStore/anisette-servers/main/servers.json") else {
+                throw AnisetteSettingsError.invalidCatalogURL
+            }
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 20
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let httpResponse = response as? HTTPURLResponse,
+                  (200..<300).contains(httpResponse.statusCode) else {
+                let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+                throw AnisetteSettingsError.catalogRequestFailed(status)
+            }
+
+            let catalog = try JSONDecoder().decode(AnisetteServerCatalog.self, from: data)
+            let secureServers = catalog.servers.filter { server in
+                guard let serverURL = URL(string: server.address),
+                      serverURL.host != nil,
+                      serverURL.scheme?.lowercased() == "https" else { return false }
+                return !server.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
+            guard !secureServers.isEmpty else { throw AnisetteSettingsError.emptyCatalog }
+            guard anisetteConfigMode == "serverList" else { return }
+
+            anisetteServers = secureServers
+            if !secureServers.contains(where: { $0.address == sharedModel.anisetteServerURL }) {
+                sharedModel.anisetteServerURL = secureServers.first?.address ?? sharedModel.anisetteServerURL
+            }
+            await fetchClientInfo(from: sharedModel.anisetteServerURL, expectedMode: "serverList")
+        } catch {
+            guard anisetteConfigMode == "serverList" else { return }
+            errorInfo = error.localizedDescription
+            errorShow = true
+        }
+    }
     
     func loginButtonClicked() async {
         do {
@@ -615,10 +759,11 @@ struct SettingsView: View {
         }
     }
     
-    func fetchClientInfo() async {
-        let activeServer = sharedModel.anisetteServerURL
-        guard !activeServer.isEmpty, let url = URL(string: activeServer) else {
-            errorInfo = "No active anisette server URL configured."
+    func fetchClientInfo(from serverURL: String? = nil, expectedMode: String? = nil) async {
+        let activeServer = serverURL ?? sharedModel.anisetteServerURL
+        guard let url = URL(string: activeServer), url.host != nil,
+              let scheme = url.scheme?.lowercased(), ["https", "http"].contains(scheme) else {
+            errorInfo = "Anisette server URL must use HTTP or HTTPS.".loc
             errorShow = true
             return
         }
@@ -626,6 +771,7 @@ struct SettingsView: View {
         let clientInfoURL = url.appendingPathComponent("v3").appendingPathComponent("client_info")
         var request = URLRequest(url: clientInfoURL)
         request.timeoutInterval = 10
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         let json: [String : String]
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
@@ -633,14 +779,14 @@ struct SettingsView: View {
                   (200..<300).contains(httpResponse.statusCode) else {
                 let status = (response as? HTTPURLResponse)?.statusCode ?? -1
                 throw NSError(domain: "AnisetteDataViewModel", code: status, userInfo: [
-                    NSLocalizedDescriptionKey: "Anisette server client_info request failed (HTTP \(status))."
+                    NSLocalizedDescriptionKey: String(format: "Anisette server client_info request failed (HTTP %d).".loc, status)
                 ])
             }
             guard let json2 = try JSONSerialization.jsonObject(with: data) as? [String: String],
                   let clientInfo = json2["client_info"], !clientInfo.isEmpty,
                   let userAgent = json2["user_agent"], !userAgent.isEmpty else {
                 throw NSError(domain: "AnisetteDataViewModel", code: -2, userInfo: [
-                    NSLocalizedDescriptionKey: "Anisette server response is missing client_info or user_agent."
+                    NSLocalizedDescriptionKey: "Anisette server response is missing client_info or user_agent.".loc
                 ])
             }
             json = [
@@ -649,10 +795,14 @@ struct SettingsView: View {
             ]
             
         } catch {
+            guard activeServer == sharedModel.anisetteServerURL,
+                  expectedMode == nil || expectedMode == anisetteConfigMode else { return }
             errorInfo = error.localizedDescription
             errorShow = true
             return
         }
+        guard activeServer == sharedModel.anisetteServerURL,
+              expectedMode == nil || expectedMode == anisetteConfigMode else { return }
         if let fetchedClientInfo = json["client_info"] {
             sharedModel.anisetteClientInfo = fetchedClientInfo
         }
