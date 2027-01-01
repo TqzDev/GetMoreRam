@@ -207,21 +207,14 @@ class DataManager {
     static let shared = DataManager()
     let model = SharedModel()
 
-    // Public Anisette servers may return a client profile whose OS build and
-    // CFNetwork version do not agree. Apple has recently rejected those profiles
-    // with GrandSlam -29004. This profile is a currently accepted AuthKit identity.
-    static let appleSignInClientInfo = "<MacBookPro17,1> <Mac OS X;26.2.2;25C56> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
-    static let appleSignInUserAgent = "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
-
-    /// Normalize public Anisette server profiles to a known compatible AuthKit
-    /// profile. The returned server profile can combine an OS version and build
-    /// number that Apple rejects at the initial GrandSlam request.
-    static func normalizedAnisetteClientInfo(_: String) -> String {
-        return appleSignInClientInfo
+    /// Apply the spelling expected by GrandSlam while retaining the server's
+    /// Anisette device and OS identity.
+    static func normalizedAnisetteClientInfo(_ clientInfo: String) -> String {
+        clientInfo.replacingOccurrences(of: "<macOS;", with: "<Mac OS X;")
     }
 
-    static func normalizedAnisetteUserAgent(_: String) -> String {
-        return appleSignInUserAgent
+    static func normalizedAnisetteUserAgent(_ userAgent: String) -> String {
+        userAgent
     }
     
     public static func fetchAnisetteData(logger: (((String) async->Void))? = nil ) async throws -> AnisetteData {

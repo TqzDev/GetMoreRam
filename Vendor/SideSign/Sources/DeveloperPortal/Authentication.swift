@@ -27,25 +27,7 @@ public extension DeveloperPortal {
         debugLog("[SideSign] Starting authenticate...")
         verboseLog("[SideSign] Authenticating Apple ID: \(sanitizedAppleID)")
 
-        let serialNumber = resolvedSerialNumber(from: anisetteData)
-        let clientDictionary: [String: any Sendable] = [
-            "bootstrap": true,
-            "icscrec": true,
-            "pbe": false,
-            "prkgen": true,
-            "svct": customHeaders.grandSlam.service,
-            "capp": customHeaders.grandSlam.clientAppName,
-            "loc": anisetteData.locale,
-            "X-Apple-Locale": anisetteData.locale,
-            "X-Apple-I-MD": anisetteData.oneTimePassword,
-            "X-Apple-I-MD-M": anisetteData.machineID,
-            "X-Mme-Device-Id": anisetteData.deviceID,
-            "X-Apple-I-MD-LU": anisetteData.localUserID,
-            "X-Apple-I-MD-RINFO": anisetteData.routingInfo,
-            "X-Apple-I-SRL-NO": serialNumber,
-            "X-Apple-I-Client-Time": anisetteData.clientTime,
-            "X-Apple-I-TimeZone": anisetteData.timeZone
-        ]
+        let clientDictionary = makeAuthenticationClientDictionary(anisetteData: anisetteData)
 
         guard let srpClient = SRPClient(),
               let publicKey = srpClient.startAuthentication()
@@ -118,6 +100,7 @@ public extension DeveloperPortal {
         }
 
         debugLog("[SideSign] Initiating SRP authentication step 2 (complete)...")
+
         verboseLog("[SideSign] Generated verification message M1: \(verificationMessage.hexEncodedString())")
 
         // 2. Send authentication 'complete' request
@@ -302,6 +285,27 @@ public extension DeveloperPortal {
         )
         let account = try await fetchAccount(session: session)
         return AuthSession(account: account, session: session)
+    }
+
+    internal func makeAuthenticationClientDictionary(anisetteData: AnisetteData) -> [String: any Sendable] {
+        [
+            "bootstrap": true,
+            "icscrec": true,
+            "pbe": false,
+            "prkgen": true,
+            "svct": customHeaders.grandSlam.service,
+            "capp": customHeaders.grandSlam.clientAppName,
+            "loc": anisetteData.locale,
+            "X-Apple-Locale": anisetteData.locale,
+            "X-Apple-I-MD": anisetteData.oneTimePassword,
+            "X-Apple-I-MD-M": anisetteData.machineID,
+            "X-Mme-Device-Id": anisetteData.deviceID,
+            "X-Apple-I-MD-LU": anisetteData.localUserID,
+            "X-Apple-I-MD-RINFO": anisetteData.routingInfo,
+            "X-Apple-I-SRL-NO": resolvedSerialNumber(from: anisetteData),
+            "X-Apple-I-Client-Time": anisetteData.clientTime,
+            "X-Apple-I-TimeZone": anisetteData.timeZone
+        ]
     }
 
     private func resolvedSerialNumber(from anisetteData: AnisetteData) -> String {

@@ -23,8 +23,8 @@ struct GrandSlamHeadersTests {
     @Test
     func defaultGrandSlamHeadersIncludeAppIdentity() {
         let headers = SideSignHeaders()
-        #expect(headers.grandSlam.clientBundleID == "com.SideStore.SideStore")
-        #expect(headers.grandSlam.clientAppName == "SideStore")
+        #expect(headers.grandSlam.clientBundleID == "com.tqzdev.gmr")
+        #expect(headers.grandSlam.clientAppName == "Get More Ram")
     }
 
     @Test
@@ -51,8 +51,26 @@ struct GrandSlamHeadersTests {
             anisetteData: sampleAnisetteData()
         )
         #expect(request.url == Constants.URLs.grandSlamAuth)
-        #expect(request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id") == "com.SideStore.SideStore")
-        #expect(request.value(forHTTPHeaderField: "X-Apple-Client-App-Name") == "SideStore")
+        #expect(request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id") == "com.tqzdev.gmr")
+        #expect(request.value(forHTTPHeaderField: "X-Apple-Client-App-Name") == "Get More Ram")
+    }
+
+    @Test
+    func authenticationInitPayloadIncludesConfiguredAppNameInCpd() throws {
+        let portal = DeveloperPortal()
+        let clientDictionary = portal.makeAuthenticationClientDictionary(anisetteData: sampleAnisetteData())
+        #expect(clientDictionary["capp"] as? String == "Get More Ram")
+
+        let request = try portal.makeAuthenticationRequest(
+            parameters: ["o": "init", "u": "user@example.com", "cpd": clientDictionary],
+            anisetteData: sampleAnisetteData()
+        )
+        let body = try #require(request.httpBody)
+        let plist = try #require(PropertyListSerialization.propertyList(from: body, options: [], format: nil) as? [String: any Sendable])
+        let requestPayload = try #require(plist["Request"] as? [String: any Sendable])
+        let cpd = try #require(requestPayload["cpd"] as? [String: any Sendable])
+        #expect(requestPayload["o"] as? String == "init")
+        #expect(cpd["capp"] as? String == "Get More Ram")
     }
 
     @Test
