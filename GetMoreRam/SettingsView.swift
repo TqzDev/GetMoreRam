@@ -253,6 +253,7 @@ struct SettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .listStyle(.insetGrouped)
+        .listSectionSpacing(12)
         .background(Color(uiColor: .systemGroupedBackground))
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("")
