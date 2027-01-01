@@ -39,3 +39,4 @@
 - [Stossy11](https://github.com/stossy11)
 - [SideStore](https://github.com/SideStore)
 - [jkcoxson](https://github.com/jkcoxson)
+- [pwnapplehat](https://github.com/pwnapplehat)
