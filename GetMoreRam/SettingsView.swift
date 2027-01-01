@@ -24,6 +24,16 @@ private struct SettingsCardHeader: View {
     }
 }
 
+private struct SettingsSectionSpacing: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.listSectionSpacing(12)
+        } else {
+            content
+        }
+    }
+}
+
 private struct AnisetteServerCatalog: Decodable {
     let servers: [AnisetteServer]
 }
@@ -253,7 +263,7 @@ struct SettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .listStyle(.insetGrouped)
-        .listSectionSpacing(12)
+        .modifier(SettingsSectionSpacing())
         .background(Color(uiColor: .systemGroupedBackground))
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("")
