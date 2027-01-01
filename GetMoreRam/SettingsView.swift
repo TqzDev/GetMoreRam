@@ -200,10 +200,6 @@ struct SettingsView: View {
                     }
                     .disabled(isLoadingAnisetteServers)
                 }
-            } footer: {
-                Text((anisetteConfigMode == "serverList"
-                    ? "Server List Mode Help"
-                    : "Custom Anisette Mode Help").loc)
             }
 
             Section {
