@@ -16,8 +16,9 @@ public enum Constants {
         public static let headerVersion  = "1.0.1"
         public static let authApp        = "com.apple.gs.xcode.auth"
         public static let userAgent      = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.dt.Xcode/26.0)"
-        public static let clientBundleID = "com.SideStore.SideStore"
-        public static let clientAppName  = "SideStore"
+        public static let clientBundleID       = "com.apple.dt.Xcode"
+        public static let clientAppName        = "Xcode"
+        public static let fallbackSerialNumber = "C02000000000"
     }
 
     // https://idmsa.apple.com/appleauth/auth/devices

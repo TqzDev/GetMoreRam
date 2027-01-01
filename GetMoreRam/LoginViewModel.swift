@@ -143,10 +143,8 @@ class LoginViewModel: ObservableObject {
                 anisetteData.userAgent = DataManager.shared.model.anisetteUA
                 DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
                 DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
-                DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID =
-                    Bundle.main.bundleIdentifier ?? "com.tqzdev.gmr"
-                DeveloperPortal.shared.customHeaders.grandSlam.clientAppName =
-                    Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
+                DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID = Constants.GrandSlam.clientBundleID
+                DeveloperPortal.shared.customHeaders.grandSlam.clientAppName = Constants.GrandSlam.clientAppName
                 if attempt == 1 {
                     logs += "GrandSlam app name: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
                     logs += "GrandSlam bundle ID: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
