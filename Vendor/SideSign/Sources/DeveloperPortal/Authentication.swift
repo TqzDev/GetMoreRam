@@ -389,17 +389,27 @@ public extension DeveloperPortal {
         let errorCode = status["ec"] as? Int ?? 0
         if errorCode != 0 {
             let errorDesc = status["em"] as? String
-            debugLog("[SideSign] Auth endpoint returned error code \(errorCode): \(errorDesc ?? "No error message")")
+            let operation = requestParameters["o"] as? String ?? "auth-token"
+            let responseMessage = errorDesc ?? "No error message"
+            let safeResponseMessage = responseMessage
+                .replacingOccurrences(
+                    of: #"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"#,
+                    with: "[email redacted]",
+                    options: [.regularExpression, .caseInsensitive]
+                )
+                .prefix(256)
+            let diagnosticMessage = "[GrandSlam \(operation), HTTP \(statusCode), Apple ec \(errorCode)] \(safeResponseMessage)"
+            debugLog("[SideSign] GrandSlam \(operation) failed: HTTP \(statusCode), Apple ec \(errorCode): \(safeResponseMessage)")
             switch errorCode {
             case GrandSlamAuthErrorCodes.incorrectCredentials:
-                throw DeveloperPortalError.incorrectCredentials(cause: errorDesc)
+                throw DeveloperPortalError.incorrectCredentials(cause: diagnosticMessage)
             case GrandSlamAuthErrorCodes.appSpecificPasswordRequired,
                  GrandSlamAuthErrorCodes.appSpecificPasswordRequiredFallback:
-                throw DeveloperPortalError.appSpecificPasswordRequired(cause: errorDesc)
+                throw DeveloperPortalError.appSpecificPasswordRequired(cause: diagnosticMessage)
             case GrandSlamAuthErrorCodes.incorrectVerificationCode:
-                throw DeveloperPortalError.incorrectVerificationCode(cause: errorDesc)
+                throw DeveloperPortalError.incorrectVerificationCode(cause: diagnosticMessage)
             default:
-                throw ServerError.underlyingError(code: errorCode, message: errorDesc ?? "Authentication failed")
+                throw ServerError.underlyingError(code: errorCode, message: diagnosticMessage)
             }
         }
 
