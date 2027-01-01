@@ -10,6 +10,9 @@
 </div>
 
 ---
+## Screenshots
+
+![App Screenshot](https://raw.githubusercontent.com/TqzDev/GetMoreRam/refs/heads/main/image.png)
 
 ## Features
 
