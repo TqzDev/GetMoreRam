@@ -371,7 +371,8 @@ struct SettingsView: View {
             .textInputAutocapitalization(.characters)
             .autocorrectionDisabled()
             .multilineTextAlignment(.trailing)
-            .frame(width: 92, minHeight: 44)
+            .frame(width: 92)
+            .frame(minHeight: 44)
             .accessibilityLabel("Text Color (HEX)".loc)
     }
 
