@@ -27,6 +27,7 @@ class LoginViewModel: ObservableObject {
     private var verificationCodeContinuation: CheckedContinuation<TwoFactorResponse, Never>?
     private var isAuthenticationCancellationRequested = false
     private var didAttemptLaunchRestore = false
+    private var sessionRenewalTask: Task<Void, Error>?
 
     func restoreLoginOnLaunch() async {
         guard !didAttemptLaunchRestore else { return }
@@ -139,17 +140,24 @@ class LoginViewModel: ObservableObject {
                         self.logs += msg
                     }
                 }
+                anisetteData.serialNumber = DataManager.shared.model.resolvedAnisetteSerialNumber
                 anisetteData.clientInfo = DataManager.shared.model.anisetteClientInfo
                 anisetteData.userAgent = DataManager.shared.model.anisetteUA
-                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
+                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = Constants.GrandSlam.userAgent
                 DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
-                DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID =
-                    Bundle.main.bundleIdentifier ?? "com.tqzdev.gmr"
-                DeveloperPortal.shared.customHeaders.grandSlam.clientAppName =
-                    Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
+                DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID = Constants.GrandSlam.clientBundleID
+                DeveloperPortal.shared.customHeaders.grandSlam.clientAppName = Constants.GrandSlam.clientAppName
                 if attempt == 1 {
                     logs += "GrandSlam app name: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
                     logs += "GrandSlam bundle ID: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
+                    logs += "GrandSlam init cpd capp: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
+                    logs += "GrandSlam init client app header: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
+                    logs += "GrandSlam init client bundle ID header: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
+                    let configuredSerial = DataManager.shared.model.anisetteSerialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let serialSource = (DataManager.shared.model.anisetteSerialMode == "manual" && !configuredSerial.isEmpty && configuredSerial != "0") ? "Settings" : "generated synthetic"
+                    logs += "Anisette provisioning serial source: \(serialSource) (value hidden)\n"
+                    logs += "GrandSlam init serial source: same as provisioning (value hidden)\n"
+                    logs += "GrandSlam User-Agent: \(DeveloperPortal.shared.customHeaders.grandSlam.userAgent)\n"
                     logs += "Anisette client info: \(DataManager.shared.model.anisetteClientInfo)\n"
                     logs += "Anisette user agent: \(DataManager.shared.model.anisetteUA)\n"
                 }
@@ -216,6 +224,20 @@ class LoginViewModel: ObservableObject {
     /// Re-authenticate with credentials already kept in Keychain when the
     /// in-memory Developer Portal session expires. Keep the selected team.
     func renewExpiredSession() async throws {
+        if let sessionRenewalTask {
+            try await sessionRenewalTask.value
+            return
+        }
+
+        let task = Task { @MainActor in
+            try await performExpiredSessionRenewal()
+        }
+        sessionRenewalTask = task
+        defer { sessionRenewalTask = nil }
+        try await task.value
+    }
+
+    private func performExpiredSessionRenewal() async throws {
         guard let oldTeamID = DataManager.shared.model.team?.identifier else {
             throw "Cannot renew session because no team is selected."
         }

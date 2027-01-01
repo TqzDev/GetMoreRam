@@ -23,8 +23,8 @@ struct GrandSlamHeadersTests {
     @Test
     func defaultGrandSlamHeadersIncludeAppIdentity() {
         let headers = SideSignHeaders()
-        #expect(headers.grandSlam.clientBundleID == "com.SideStore.SideStore")
-        #expect(headers.grandSlam.clientAppName == "SideStore")
+        #expect(headers.grandSlam.clientBundleID == "com.apple.dt.Xcode")
+        #expect(headers.grandSlam.clientAppName == "Xcode")
     }
 
     @Test
@@ -51,8 +51,57 @@ struct GrandSlamHeadersTests {
             anisetteData: sampleAnisetteData()
         )
         #expect(request.url == Constants.URLs.grandSlamAuth)
-        #expect(request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id") == "com.SideStore.SideStore")
-        #expect(request.value(forHTTPHeaderField: "X-Apple-Client-App-Name") == "SideStore")
+        #expect(request.value(forHTTPHeaderField: "User-Agent") == Constants.GrandSlam.userAgent)
+        #expect(request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id") == "com.apple.dt.Xcode")
+        #expect(request.value(forHTTPHeaderField: "X-Apple-Client-App-Name") == "Xcode")
+        #expect(request.value(forHTTPHeaderField: "X-Apple-I-SRL-NO") == Constants.GrandSlam.fallbackSerialNumber)
+    }
+
+    @Test
+    func authenticationRequestUsesConfiguredAnisetteSerialNumber() throws {
+        var anisette = sampleAnisetteData()
+        anisette.serialNumber = "C01234567890"
+        let request = try DeveloperPortal().makeAuthenticationRequest(
+            parameters: ["o": "init", "u": "user@example.com"],
+            anisetteData: anisette
+        )
+        #expect(request.value(forHTTPHeaderField: "X-Apple-I-SRL-NO") == "C01234567890")
+    }
+
+    @Test
+    func anisetteIdentifiersAreRedactedFromHeaderLogs() {
+        let sensitiveHeaders = [
+            "X-Apple-I-MD": "one-time-password",
+            "X-Apple-I-MD-M": "machine-id",
+            "X-Apple-I-MD-LU": "local-user-id",
+            "X-Apple-I-MD-RINFO": "routing-info",
+            "X-Mme-Device-Id": "device-id",
+            "X-Apple-I-SRL-NO": "C01234567890"
+        ]
+        let sanitized = sanitizeHeadersForLogging(sensitiveHeaders)
+        for (key, value) in sensitiveHeaders {
+            #expect(sanitized[key] != value)
+            #expect(sanitized[key]?.hasSuffix(String(value.suffix(4))) == true)
+        }
+        #expect(sanitized["X-Apple-I-SRL-NO"] == "••••••••7890")
+    }
+
+    @Test
+    func authenticationInitPayloadIncludesConfiguredAppNameInCpd() throws {
+        let portal = DeveloperPortal()
+        let clientDictionary = portal.makeAuthenticationClientDictionary(anisetteData: sampleAnisetteData())
+        #expect(clientDictionary["capp"] as? String == "Xcode")
+
+        let request = try portal.makeAuthenticationRequest(
+            parameters: ["o": "init", "u": "user@example.com", "cpd": clientDictionary],
+            anisetteData: sampleAnisetteData()
+        )
+        let body = try #require(request.httpBody)
+        let plist = try #require(PropertyListSerialization.propertyList(from: body, options: [], format: nil) as? [String: any Sendable])
+        let requestPayload = try #require(plist["Request"] as? [String: any Sendable])
+        let cpd = try #require(requestPayload["cpd"] as? [String: any Sendable])
+        #expect(requestPayload["o"] as? String == "init")
+        #expect(cpd["capp"] as? String == "Xcode")
     }
 
     @Test

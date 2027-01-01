@@ -115,6 +115,12 @@ public func sanitizeHeadersForLogging(_ headers: [String: String]) -> [String: S
         "x-apple-session-token",
         "x-apple-gs-token",
         "x-apple-identity-token",
+        "x-apple-i-md",
+        "x-apple-i-md-m",
+        "x-apple-i-md-lu",
+        "x-apple-i-md-rinfo",
+        "x-mme-device-id",
+        "x-apple-i-srl-no",
         "cookie",
         "set-cookie"
     ]

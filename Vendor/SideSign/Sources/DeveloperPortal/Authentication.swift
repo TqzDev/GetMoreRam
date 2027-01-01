@@ -27,23 +27,7 @@ public extension DeveloperPortal {
         debugLog("[SideSign] Starting authenticate...")
         verboseLog("[SideSign] Authenticating Apple ID: \(sanitizedAppleID)")
 
-        let clientDictionary: [String: any Sendable] = [
-            "bootstrap": true,
-            "icscrec": true,
-            "pbe": false,
-            "prkgen": true,
-            "svct": customHeaders.grandSlam.service,
-            "loc": anisetteData.locale,
-            "X-Apple-Locale": anisetteData.locale,
-            "X-Apple-I-MD": anisetteData.oneTimePassword,
-            "X-Apple-I-MD-M": anisetteData.machineID,
-            "X-Mme-Device-Id": anisetteData.deviceID,
-            "X-Apple-I-MD-LU": anisetteData.localUserID,
-            "X-Apple-I-MD-RINFO": anisetteData.routingInfo,
-            "X-Apple-I-SRL-NO": anisetteData.serialNumber,
-            "X-Apple-I-Client-Time": anisetteData.clientTime,
-            "X-Apple-I-TimeZone": anisetteData.timeZone
-        ]
+        let clientDictionary = makeAuthenticationClientDictionary(anisetteData: anisetteData)
 
         guard let srpClient = SRPClient(),
               let publicKey = srpClient.startAuthentication()
@@ -64,7 +48,7 @@ public extension DeveloperPortal {
         ]
 
         debugLog("[SideSign] Sending authentication 'init' request...")
-        let initResponse = try await sendAuthenticationRequest(parameters: initParameters, anisetteData: anisetteData)
+        let initResponse = try await sendAuthenticationRequest(parameters: initParameters, anisetteData: anisetteData, xcodeVersion: xcodeVersion)
 
         guard let c = initResponse["c"] as? String,
               let salt = initResponse["s"] as? Data,
@@ -116,6 +100,7 @@ public extension DeveloperPortal {
         }
 
         debugLog("[SideSign] Initiating SRP authentication step 2 (complete)...")
+
         verboseLog("[SideSign] Generated verification message M1: \(verificationMessage.hexEncodedString())")
 
         // 2. Send authentication 'complete' request
@@ -127,7 +112,7 @@ public extension DeveloperPortal {
             "u": sanitizedAppleID
         ]
 
-        let completeResponseDictionary = try await sendAuthenticationRequest(parameters: completeParameters, anisetteData: anisetteData)
+        let completeResponseDictionary = try await sendAuthenticationRequest(parameters: completeParameters, anisetteData: anisetteData, xcodeVersion: xcodeVersion)
         debugLog("[SideSign] SRP complete step finished.")
 
         guard let encryptedData = completeResponseDictionary["spd"] as? Data else {
@@ -287,7 +272,7 @@ public extension DeveloperPortal {
             "u": dsid
         ]
 
-        let fetchedToken = try await fetchAuthToken(app: app, parameters: appTokensParameters, sessionKey: sessionKey, anisetteData: anisetteData)
+        let fetchedToken = try await fetchAuthToken(app: app, parameters: appTokensParameters, sessionKey: sessionKey, anisetteData: anisetteData, xcodeVersion: xcodeVersion)
         let session = Session(
             dsid: dsid,
             authToken: fetchedToken.token,
@@ -302,7 +287,37 @@ public extension DeveloperPortal {
         return AuthSession(account: account, session: session)
     }
 
-    func makeAuthenticationRequest(parameters requestParameters: [String: any Sendable], anisetteData: AnisetteData) throws -> URLRequest {
+    internal func makeAuthenticationClientDictionary(anisetteData: AnisetteData) -> [String: any Sendable] {
+        [
+            "bootstrap": true,
+            "icscrec": true,
+            "pbe": false,
+            "prkgen": true,
+            "svct": customHeaders.grandSlam.service,
+            "capp": customHeaders.grandSlam.clientAppName,
+            "loc": anisetteData.locale,
+            "X-Apple-Locale": anisetteData.locale,
+            "X-Apple-I-MD": anisetteData.oneTimePassword,
+            "X-Apple-I-MD-M": anisetteData.machineID,
+            "X-Mme-Device-Id": anisetteData.deviceID,
+            "X-Apple-I-MD-LU": anisetteData.localUserID,
+            "X-Apple-I-MD-RINFO": anisetteData.routingInfo,
+            "X-Apple-I-SRL-NO": resolvedSerialNumber(from: anisetteData),
+            "X-Apple-I-Client-Time": anisetteData.clientTime,
+            "X-Apple-I-TimeZone": anisetteData.timeZone
+        ]
+    }
+
+    private func resolvedSerialNumber(from anisetteData: AnisetteData) -> String {
+        let trimmed = anisetteData.serialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (trimmed.isEmpty || trimmed == "0") ? Constants.GrandSlam.fallbackSerialNumber : trimmed
+    }
+
+    private func resolvedClientInfo(from anisetteData: AnisetteData) -> String {
+        anisetteData.clientInfo.replacingOccurrences(of: "<macOS;", with: "<Mac OS X;")
+    }
+
+    func makeAuthenticationRequest(parameters requestParameters: [String: any Sendable], anisetteData: AnisetteData, xcodeVersion: String? = nil) throws -> URLRequest {
         let requestURL = Constants.URLs.grandSlamAuth
         let h = customHeaders
 
@@ -319,10 +334,11 @@ public extension DeveloperPortal {
 
         var headers: [String: String] = [
             "Content-Type": "text/x-xml-plist",
-            "X-MMe-Client-Info": anisetteData.clientInfo,
-            "X-Apple-I-SRL-NO": anisetteData.serialNumber,
+            "X-MMe-Client-Info": resolvedClientInfo(from: anisetteData),
+            "X-Apple-I-SRL-NO": resolvedSerialNumber(from: anisetteData),
             "Accept": "*/*",
             "User-Agent": h.grandSlam.userAgent,
+            "X-Apple-App-Info": h.grandSlam.authApp,
             "Connection": "close"
         ]
         if !h.grandSlam.clientBundleID.isEmpty {
@@ -331,12 +347,15 @@ public extension DeveloperPortal {
         if !h.grandSlam.clientAppName.isEmpty {
             headers["X-Apple-Client-App-Name"] = h.grandSlam.clientAppName
         }
+        if let xcodeVersion = xcodeVersion?.trimmingCharacters(in: .whitespacesAndNewlines), !xcodeVersion.isEmpty {
+            headers["X-Xcode-Version"] = xcodeVersion
+        }
         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
         return request
     }
 
-    func sendAuthenticationRequest(parameters requestParameters: [String: any Sendable], anisetteData: AnisetteData) async throws -> [String: any Sendable] {
-        let request = try makeAuthenticationRequest(parameters: requestParameters, anisetteData: anisetteData)
+    func sendAuthenticationRequest(parameters requestParameters: [String: any Sendable], anisetteData: AnisetteData, xcodeVersion: String? = nil) async throws -> [String: any Sendable] {
+        let request = try makeAuthenticationRequest(parameters: requestParameters, anisetteData: anisetteData, xcodeVersion: xcodeVersion)
 
         if let allHeaders = request.allHTTPHeaderFields {
             verboseLog("[SideSign] sendAuthenticationRequest HTTP headers: \(prettyJSONString(from: sanitizeHeadersForLogging(allHeaders)))")
@@ -374,17 +393,27 @@ public extension DeveloperPortal {
         let errorCode = status["ec"] as? Int ?? 0
         if errorCode != 0 {
             let errorDesc = status["em"] as? String
-            debugLog("[SideSign] Auth endpoint returned error code \(errorCode): \(errorDesc ?? "No error message")")
+            let operation = requestParameters["o"] as? String ?? "auth-token"
+            let responseMessage = errorDesc ?? "No error message"
+            let safeResponseMessage = responseMessage
+                .replacingOccurrences(
+                    of: #"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"#,
+                    with: "[email redacted]",
+                    options: [.regularExpression, .caseInsensitive]
+                )
+                .prefix(256)
+            let diagnosticMessage = "[GrandSlam \(operation), HTTP \(statusCode), Apple ec \(errorCode)] \(safeResponseMessage)"
+            debugLog("[SideSign] GrandSlam \(operation) failed: HTTP \(statusCode), Apple ec \(errorCode): \(safeResponseMessage)")
             switch errorCode {
             case GrandSlamAuthErrorCodes.incorrectCredentials:
-                throw DeveloperPortalError.incorrectCredentials(cause: errorDesc)
+                throw DeveloperPortalError.incorrectCredentials(cause: diagnosticMessage)
             case GrandSlamAuthErrorCodes.appSpecificPasswordRequired,
                  GrandSlamAuthErrorCodes.appSpecificPasswordRequiredFallback:
-                throw DeveloperPortalError.appSpecificPasswordRequired(cause: errorDesc)
+                throw DeveloperPortalError.appSpecificPasswordRequired(cause: diagnosticMessage)
             case GrandSlamAuthErrorCodes.incorrectVerificationCode:
-                throw DeveloperPortalError.incorrectVerificationCode(cause: errorDesc)
+                throw DeveloperPortalError.incorrectVerificationCode(cause: diagnosticMessage)
             default:
-                throw ServerError.underlyingError(code: errorCode, message: errorDesc ?? "Authentication failed")
+                throw ServerError.underlyingError(code: errorCode, message: diagnosticMessage)
             }
         }
 
@@ -398,8 +427,8 @@ public extension DeveloperPortal {
         let timeToLive: TimeInterval?
     }
 
-    private func fetchAuthToken(app: String, parameters: [String: any Sendable], sessionKey: Data, anisetteData: AnisetteData) async throws -> FetchedAuthToken {
-        let responseDictionary = try await sendAuthenticationRequest(parameters: parameters, anisetteData: anisetteData)
+    private func fetchAuthToken(app: String, parameters: [String: any Sendable], sessionKey: Data, anisetteData: AnisetteData, xcodeVersion: String? = nil) async throws -> FetchedAuthToken {
+        let responseDictionary = try await sendAuthenticationRequest(parameters: parameters, anisetteData: anisetteData, xcodeVersion: xcodeVersion)
 
         guard let encryptedToken = responseDictionary["et"] as? Data else {
             let payload = prettyJSONString(from: responseDictionary)

@@ -81,6 +81,10 @@ extension String: @retroactive LocalizedError {
         "Account": "\u{e1a}\u{e31}\u{e0d}\u{e0a}\u{e35}",
         "Appearance": "\u{e18}\u{e35}\u{e21}",
         "Theme": "\u{e18}\u{e35}\u{e21}",
+        "Accent Color": "\u{e2a}\u{e35}",
+        "Selected": "\u{e40}\u{e25}\u{e37}\u{e2d}\u{e01}\u{e2d}\u{e22}\u{e39}\u{e48}",
+        "Show color choices": "\u{e41}\u{e2a}\u{e14}\u{e07}\u{e2a}\u{e35}\u{e17}\u{e35}\u{e48}\u{e40}\u{e25}\u{e37}\u{e2d}\u{e01}",
+        "Hide color choices": "\u{e0b}\u{e48}\u{e2d}\u{e19}\u{e2a}\u{e35}\u{e17}\u{e35}\u{e48}\u{e40}\u{e25}\u{e37}\u{e2d}\u{e01}",
         "Language": "\u{e20}\u{e32}\u{e29}\u{e32}",
         "Maintenance": "\u{e01}\u{e32}\u{e23}\u{e08}\u{e31}\u{e14}\u{e01}\u{e32}\u{e23}",
         "App Updates": "\u{e2d}\u{e31}\u{e1b}\u{e40}\u{e14}\u{e15}\u{e41}\u{e2d}\u{e1b}",
@@ -92,6 +96,24 @@ extension String: @retroactive LocalizedError {
         "No newer release available. Latest version: %@": "\u{e44}\u{e21}\u{e48}\u{e21}\u{e35}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}\u{e0a}\u{e31}\u{e19}\u{e43}\u{e2b}\u{e21}\u{e48} \u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c}\u{e0a}\u{e31}\u{e19}\u{e25}\u{e48}\u{e32}\u{e2a}\u{e38}\u{e14}: %@",
         "Unable to check for updates: %@": "\u{e15}\u{e23}\u{e27}\u{e08}\u{e2a}\u{e2d}\u{e1a}\u{e01}\u{e32}\u{e23}\u{e2d}\u{e31}\u{e1b}\u{e40}\u{e14}\u{e15}\u{e44}\u{e21}\u{e48}\u{e2a}\u{e33}\u{e40}\u{e23}\u{e47}\u{e08}: %@",
         "Anisette Server Settings": "\u{e40}\u{e0b}\u{e34}\u{e23}\u{e4c}\u{e1f}\u{e40}\u{e27}\u{e2d}\u{e23}\u{e4c} Anisette",
+        "Configuration Mode": "โหมดการตั้งค่า",
+        "Server List": "รายการเซิร์ฟเวอร์",
+        "Custom": "กำหนดเอง",
+        "Server": "เซิร์ฟเวอร์",
+        "Refresh Server List": "รีเฟรชรายการเซิร์ฟเวอร์",
+        "Loading Server List": "กำลังโหลดรายการเซิร์ฟเวอร์",
+        "No servers are loaded. Refresh the list to try again.": "ยังไม่ได้โหลดเซิร์ฟเวอร์ กดรีเฟรชรายการเพื่อลองอีกครั้ง",
+        "Server List Mode Help": "เลือกรายการเซิร์ฟเวอร์ทางการ แล้ว Client Info และ User Agent จะซิงค์จากเซิร์ฟเวอร์ที่เลือก",
+        "Custom Anisette Mode Help": "กำหนด Server URL, Client Info และ User Agent เองทั้งหมด",
+        "The official server list URL is invalid.": "ที่อยู่รายการเซิร์ฟเวอร์ทางการไม่ถูกต้อง",
+        "Unable to load server list (HTTP %d).": "โหลดรายการเซิร์ฟเวอร์ไม่สำเร็จ (HTTP %d)",
+        "The server list has no usable HTTPS servers.": "รายการนี้ไม่มีเซิร์ฟเวอร์ HTTPS ที่ใช้งานได้",
+        "No active anisette server URL configured.": "ยังไม่ได้กำหนดที่อยู่ Anisette server",
+        "Anisette server URL must use HTTP or HTTPS.": "ที่อยู่ Anisette server ต้องใช้ HTTP หรือ HTTPS",
+        "Anisette server client_info request failed (HTTP %d).": "ขอ client_info จาก Anisette server ไม่สำเร็จ (HTTP %d)",
+        "Anisette server response is missing client_info or user_agent.": "คำตอบจาก Anisette server ไม่มี client_info หรือ user agent",
+        "Anisette server returned invalid client_info or user_agent values.": "Anisette server ส่งค่า client_info หรือ user agent ที่ไม่ถูกต้อง",
+        "Custom Anisette client info and user agent must not be empty.": "Client Info และ User Agent แบบกำหนดเองต้องไม่เว้นว่าง",
         "Email": "\u{e2d}\u{e35}\u{e40}\u{e21}\u{e25}",
         "Import": "\u{e19}\u{e33}\u{e40}\u{e02}\u{e49}\u{e32}",
         "Apple ID": "Apple ID",
@@ -143,11 +165,20 @@ extension String: @retroactive LocalizedError {
         "Anisette client info:": "ข้อมูลไคลเอนต์ Anisette:",
         "Anisette server:": "เซิร์ฟเวอร์ Anisette:",
         "Anisette user agent:": "User Agent ของ Anisette:",
+        "Provisioning Serial Number": "Serial Number สำหรับ provisioning",
+        "Auto-generated synthetic serial": "สร้าง serial สังเคราะห์อัตโนมัติ",
+        "Serial Number": "Serial Number",
+        "Auto Generated": "สร้างอัตโนมัติ",
+        "Enter Manually": "กรอกเอง",
+        "Fetch": "ดึงข้อมูล",
+        "Please exit the app to finish cleanup.": "ล้างข้อมูลแล้ว โปรดออกจากแอปเพื่อดำเนินการให้เสร็จ",
+        "This will clear app data except Serial Number and Apple ID credentials, then close the app.": "การดำเนินการนี้จะล้างข้อมูลแอปทั้งหมด ยกเว้น Serial Number และ Apple ID/รหัสผ่าน แล้วปิดแอป",
+        "Provisioning serial is sent to Apple. Leave blank to generate and reuse a synthetic serial.": "Serial Number นี้จะส่งไปยัง Apple เว้นว่างเพื่อสร้างและใช้ serial สังเคราะห์ค่าเดิมซ้ำ",
         "App ID activity": "กิจกรรมของ App ID",
         "App:": "แอป:",
         "Apple ID:": "Apple ID:",
         "Bundle ID:": "Bundle ID:",
-        "Congratulations🎉! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect.": "สำเร็จ! เปิดใช้งานสิทธิ์เพิ่มขีดจำกัดหน่วยความจำสำหรับ App ID นี้แล้ว โปรดติดตั้งแอปนี้ใหม่เพื่อให้การเปลี่ยนแปลงมีผล",
+        "Congratulations! Increased Memory Limit has been enabled for this App ID! Please reinstall this app for the change to take effect.": "สำเร็จ! เปิดใช้งานสิทธิ์เพิ่มขีดจำกัดหน่วยความจำสำหรับ App ID นี้แล้ว โปรดติดตั้งแอปนี้ใหม่เพื่อให้การเปลี่ยนแปลงมีผล",
         "Diagnostics": "การวินิจฉัย",
         "Get More Ram diagnostics": "ข้อมูลการวินิจฉัย Get More Ram",
         "GrandSlam app name:": "ชื่อแอป GrandSlam:",
@@ -169,11 +200,27 @@ extension String: @retroactive LocalizedError {
 
 class SharedModel: ObservableObject {
     @Published var isLogin = false
+    @AppStorage("AnisetteConfigMode") var anisetteConfigMode = "serverList"
     @AppStorage("AnisetteServer") var anisetteServerURL = "https://ani.jkcoxson.com"
     @AppStorage("AnisetteClientInfo") var anisetteClientInfo = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
     @AppStorage("AnisetteUA") var anisetteUA = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+    @AppStorage("AnisetteSerialMode") var anisetteSerialMode = "auto"
+    @AppStorage("AnisetteSerialNumber") var anisetteSerialNumber = ""
+    @AppStorage("AnisetteSyntheticSerialNumber") private var anisetteSyntheticSerialNumber = ""
     @AppStorage("AnisetteProvisioningServer") var anisetteProvisioningServer = ""
     var anisetteHeader: AnisetteRequestHeaders?
+    var resolvedAnisetteSerialNumber: String {
+        let configuredSerial = anisetteSerialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+        if anisetteSerialMode == "manual", !configuredSerial.isEmpty, configuredSerial != "0" {
+            return configuredSerial
+        }
+
+        if anisetteSyntheticSerialNumber.isEmpty {
+            let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+            anisetteSyntheticSerialNumber = String((0..<10).compactMap { _ in alphabet.randomElement() })
+        }
+        return anisetteSyntheticSerialNumber
+    }
     @Published var session: Session? {
         didSet { Keychain.shared.developerPortalSessionData = Self.encode(session) }
     }
@@ -207,21 +254,14 @@ class DataManager {
     static let shared = DataManager()
     let model = SharedModel()
 
-    // Public Anisette servers may return a client profile whose OS build and
-    // CFNetwork version do not agree. Apple has recently rejected those profiles
-    // with GrandSlam -29004. This profile is a currently accepted AuthKit identity.
-    static let appleSignInClientInfo = "<MacBookPro17,1> <Mac OS X;26.2.2;25C56> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
-    static let appleSignInUserAgent = "akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0"
-
-    /// Normalize public Anisette server profiles to a known compatible AuthKit
-    /// profile. The returned server profile can combine an OS version and build
-    /// number that Apple rejects at the initial GrandSlam request.
-    static func normalizedAnisetteClientInfo(_: String) -> String {
-        return appleSignInClientInfo
+    /// Apply the spelling expected by GrandSlam while retaining the server's
+    /// Anisette device and OS identity.
+    static func normalizedAnisetteClientInfo(_ clientInfo: String) -> String {
+        clientInfo.replacingOccurrences(of: "<macOS;", with: "<Mac OS X;")
     }
 
-    static func normalizedAnisetteUserAgent(_: String) -> String {
-        return appleSignInUserAgent
+    static func normalizedAnisetteUserAgent(_ userAgent: String) -> String {
+        userAgent
     }
     
     public static func fetchAnisetteData(logger: (((String) async->Void))? = nil ) async throws -> AnisetteData {
@@ -237,36 +277,51 @@ class DataManager {
         sanitizedURL?.fragment = nil
         await logger?("Anisette URL: \(sanitizedURL?.string ?? url.host ?? "Unknown")\n")
 
-        // Client info and user agent are tied to the selected v3 server. Refresh them
-        // before provisioning so a server change cannot leave stale Apple headers behind.
-        let clientInfoURL = url.appendingPathComponent("v3").appendingPathComponent("client_info")
-        var clientInfoRequest = URLRequest(url: clientInfoURL)
-        clientInfoRequest.timeoutInterval = 15
-        let (clientInfoData, clientInfoResponse) = try await URLSession.shared.data(for: clientInfoRequest)
-        guard let httpResponse = clientInfoResponse as? HTTPURLResponse,
-              (200..<300).contains(httpResponse.statusCode) else {
-            let status = (clientInfoResponse as? HTTPURLResponse)?.statusCode ?? -1
-            throw NSError(domain: "AnisetteServer", code: status, userInfo: [
-                NSLocalizedDescriptionKey: "Anisette server client_info request failed (HTTP \(status))."
-            ])
+        let model = DataManager.shared.model
+        if model.anisetteConfigMode == "serverList" {
+            // Client info and user agent are tied to the selected v3 server. Refresh
+            // them before provisioning to avoid stale identity headers after a change.
+            let clientInfoURL = url.appendingPathComponent("v3").appendingPathComponent("client_info")
+            var clientInfoRequest = URLRequest(url: clientInfoURL)
+            clientInfoRequest.timeoutInterval = 15
+            clientInfoRequest.cachePolicy = .reloadIgnoringLocalCacheData
+            let (clientInfoData, clientInfoResponse) = try await URLSession.shared.data(for: clientInfoRequest)
+            guard let httpResponse = clientInfoResponse as? HTTPURLResponse,
+                  (200..<300).contains(httpResponse.statusCode) else {
+                let status = (clientInfoResponse as? HTTPURLResponse)?.statusCode ?? -1
+                throw NSError(domain: "AnisetteServer", code: status, userInfo: [
+                    NSLocalizedDescriptionKey: String(format: "Anisette server client_info request failed (HTTP %d).".loc, status)
+                ])
+            }
+            guard let clientInfoJSON = try JSONSerialization.jsonObject(with: clientInfoData) as? [String: Any],
+                  let clientInfo = (clientInfoJSON["client_info"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !clientInfo.isEmpty,
+                  let userAgent = (clientInfoJSON["user_agent"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !userAgent.isEmpty else {
+                throw NSError(domain: "AnisetteServer", code: -2, userInfo: [
+                    NSLocalizedDescriptionKey: "Anisette server returned invalid client_info or user_agent values.".loc
+                ])
+            }
+            let compatibleClientInfo = normalizedAnisetteClientInfo(clientInfo)
+            let compatibleUserAgent = normalizedAnisetteUserAgent(userAgent)
+            model.anisetteClientInfo = compatibleClientInfo
+            model.anisetteUA = compatibleUserAgent
+            if compatibleClientInfo != clientInfo || compatibleUserAgent != userAgent {
+                await logger?("Using the compatible AuthKit client profile for Apple sign-in.\n")
+            }
+            await logger?("Fetched current Anisette client info\n")
+        } else {
+            let customClientInfo = model.anisetteClientInfo.trimmingCharacters(in: .whitespacesAndNewlines)
+            let customUserAgent = model.anisetteUA.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !customClientInfo.isEmpty, !customUserAgent.isEmpty else {
+                throw NSError(domain: "AnisetteServer", code: -2, userInfo: [
+                    NSLocalizedDescriptionKey: "Custom Anisette client info and user agent must not be empty."
+                ])
+            }
+            model.anisetteClientInfo = customClientInfo
+            model.anisetteUA = customUserAgent
+            await logger?("Using custom Anisette client info and user agent.\n")
         }
-        guard let clientInfoJSON = try JSONSerialization.jsonObject(with: clientInfoData) as? [String: Any],
-              let clientInfo = (clientInfoJSON["client_info"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !clientInfo.isEmpty,
-              let userAgent = (clientInfoJSON["user_agent"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !userAgent.isEmpty else {
-            throw NSError(domain: "AnisetteServer", code: -2, userInfo: [
-                NSLocalizedDescriptionKey: "Anisette server returned invalid client_info or user_agent values."
-            ])
-        }
-        let compatibleClientInfo = normalizedAnisetteClientInfo(clientInfo)
-        let compatibleUserAgent = normalizedAnisetteUserAgent(userAgent)
-        DataManager.shared.model.anisetteClientInfo = compatibleClientInfo
-        DataManager.shared.model.anisetteUA = compatibleUserAgent
-        if compatibleClientInfo != clientInfo || compatibleUserAgent != userAgent {
-            await logger?("Using the compatible AuthKit client profile for Apple sign-in.\n")
-        }
-        await logger?("Fetched current Anisette client info\n")
 
         let keychain = Keychain.shared
         let provisioningServer = url.host?.lowercased() ?? url.absoluteString
@@ -283,6 +338,7 @@ class DataManager {
 
         let result: (data: AnisetteData, newAdiBlob: Data?)
         let headers = AnisetteRequestHeaders().with {
+            $0.serialNumber = DataManager.shared.model.resolvedAnisetteSerialNumber
             $0.clientInfo = DataManager.shared.model.anisetteClientInfo
             $0.userAgent = DataManager.shared.model.anisetteUA
         }
