@@ -145,13 +145,7 @@ struct SettingsView: View {
                                 RoundedRectangle(cornerRadius: 5, style: .continuous)
                                     .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
                             }
-                        TextField("#607D94", text: $appAccentColorHex)
-                            .font(.body.monospaced())
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 92, minHeight: 44)
-                            .accessibilityLabel("Text Color (HEX)".loc)
+                        accentColorHexInput
                     }
                     Divider().overlay(GMRDesign.separator)
                     settingsPickerRow(title: "Language".loc, selection: $appLanguage) {
@@ -369,6 +363,16 @@ struct SettingsView: View {
 
     private var encryptedSideStorePasswordMessage: String {
         "This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.".loc
+    }
+
+    private var accentColorHexInput: some View {
+        TextField("#607D94", text: $appAccentColorHex)
+            .font(.body.monospaced())
+            .textInputAutocapitalization(.characters)
+            .autocorrectionDisabled()
+            .multilineTextAlignment(.trailing)
+            .frame(width: 92, minHeight: 44)
+            .accessibilityLabel("Text Color (HEX)".loc)
     }
 
     private func settingsPickerRow<SelectionValue: Hashable, PickerContent: View>(
