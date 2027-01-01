@@ -161,6 +161,8 @@ extension String: @retroactive LocalizedError {
         "Anisette client info:": "ข้อมูลไคลเอนต์ Anisette:",
         "Anisette server:": "เซิร์ฟเวอร์ Anisette:",
         "Anisette user agent:": "User Agent ของ Anisette:",
+        "Provisioning Serial Number": "Serial Number สำหรับ provisioning",
+        "Provisioning serial is sent to Apple. Leave blank to use the built-in fallback.": "Serial Number นี้จะส่งไปยัง Apple เว้นว่างเพื่อใช้ค่า fallback ของแอป",
         "App ID activity": "กิจกรรมของ App ID",
         "App:": "แอป:",
         "Apple ID:": "Apple ID:",
@@ -191,8 +193,15 @@ class SharedModel: ObservableObject {
     @AppStorage("AnisetteServer") var anisetteServerURL = "https://ani.jkcoxson.com"
     @AppStorage("AnisetteClientInfo") var anisetteClientInfo = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
     @AppStorage("AnisetteUA") var anisetteUA = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+    @AppStorage("AnisetteSerialNumber") var anisetteSerialNumber = Constants.GrandSlam.fallbackSerialNumber
     @AppStorage("AnisetteProvisioningServer") var anisetteProvisioningServer = ""
     var anisetteHeader: AnisetteRequestHeaders?
+    var resolvedAnisetteSerialNumber: String {
+        let configuredSerial = anisetteSerialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (configuredSerial.isEmpty || configuredSerial == "0")
+            ? Constants.GrandSlam.fallbackSerialNumber
+            : configuredSerial
+    }
     @Published var session: Session? {
         didSet { Keychain.shared.developerPortalSessionData = Self.encode(session) }
     }
@@ -310,6 +319,7 @@ class DataManager {
 
         let result: (data: AnisetteData, newAdiBlob: Data?)
         let headers = AnisetteRequestHeaders().with {
+            $0.serialNumber = DataManager.shared.model.resolvedAnisetteSerialNumber
             $0.clientInfo = DataManager.shared.model.anisetteClientInfo
             $0.userAgent = DataManager.shared.model.anisetteUA
         }

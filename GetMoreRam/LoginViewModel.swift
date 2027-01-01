@@ -139,6 +139,7 @@ class LoginViewModel: ObservableObject {
                         self.logs += msg
                     }
                 }
+                anisetteData.serialNumber = DataManager.shared.model.resolvedAnisetteSerialNumber
                 anisetteData.clientInfo = DataManager.shared.model.anisetteClientInfo
                 anisetteData.userAgent = DataManager.shared.model.anisetteUA
                 DeveloperPortal.shared.customHeaders.grandSlam.userAgent = Constants.GrandSlam.userAgent
@@ -148,6 +149,13 @@ class LoginViewModel: ObservableObject {
                 if attempt == 1 {
                     logs += "GrandSlam app name: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
                     logs += "GrandSlam bundle ID: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
+                    logs += "GrandSlam init cpd capp: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
+                    logs += "GrandSlam init client app header: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
+                    logs += "GrandSlam init client bundle ID header: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
+                    let configuredSerial = DataManager.shared.model.anisetteSerialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let serialSource = (configuredSerial.isEmpty || configuredSerial == "0") ? "built-in fallback" : "Settings"
+                    logs += "Anisette provisioning serial source: \(serialSource) (value hidden)\n"
+                    logs += "GrandSlam init serial source: same as provisioning (value hidden)\n"
                     logs += "GrandSlam User-Agent: \(DeveloperPortal.shared.customHeaders.grandSlam.userAgent)\n"
                     logs += "Anisette client info: \(DataManager.shared.model.anisetteClientInfo)\n"
                     logs += "Anisette user agent: \(DataManager.shared.model.anisetteUA)\n"

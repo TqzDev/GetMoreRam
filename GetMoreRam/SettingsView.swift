@@ -180,6 +180,16 @@ struct SettingsView: View {
                         Task { await fetchClientInfo() }
                     }
                 }
+
+                headerFieldRow(
+                    title: "Provisioning Serial Number".loc,
+                    headerKey: "X-Apple-I-SRL-NO",
+                    text: $sharedModel.anisetteSerialNumber,
+                    placeholder: Constants.GrandSlam.fallbackSerialNumber
+                )
+                Text("Provisioning serial is sent to Apple. Leave blank to use the built-in fallback.".loc)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             } header: {
                 SettingsCardHeader(title: "Anisette Server Settings".loc, systemImage: "server.rack")
             } footer: {
