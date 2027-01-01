@@ -145,6 +145,7 @@ struct AppIDView : View {
     @State private var errorShow = false
     @State private var errorInfo = ""
     @State private var isRefreshing = false
+    @State private var didAutomaticallyRefresh = false
     
     var body: some View {
         NavigationStack {
@@ -200,7 +201,9 @@ struct AppIDView : View {
             .navigationTitle("App IDs".loc)
             .navigationBarTitleDisplayMode(.large)
             .task {
+                guard !didAutomaticallyRefresh else { return }
                 guard DataManager.shared.model.session != nil else { return }
+                didAutomaticallyRefresh = true
                 await refreshButtonClicked()
             }
             .refreshable { await refreshButtonClicked() }

@@ -27,6 +27,7 @@ class LoginViewModel: ObservableObject {
     private var verificationCodeContinuation: CheckedContinuation<TwoFactorResponse, Never>?
     private var isAuthenticationCancellationRequested = false
     private var didAttemptLaunchRestore = false
+    private var sessionRenewalTask: Task<Void, Error>?
 
     func restoreLoginOnLaunch() async {
         guard !didAttemptLaunchRestore else { return }
@@ -223,6 +224,20 @@ class LoginViewModel: ObservableObject {
     /// Re-authenticate with credentials already kept in Keychain when the
     /// in-memory Developer Portal session expires. Keep the selected team.
     func renewExpiredSession() async throws {
+        if let sessionRenewalTask {
+            try await sessionRenewalTask.value
+            return
+        }
+
+        let task = Task { @MainActor in
+            try await performExpiredSessionRenewal()
+        }
+        sessionRenewalTask = task
+        defer { sessionRenewalTask = nil }
+        try await task.value
+    }
+
+    private func performExpiredSessionRenewal() async throws {
         guard let oldTeamID = DataManager.shared.model.team?.identifier else {
             throw "Cannot renew session because no team is selected."
         }

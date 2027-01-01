@@ -15,17 +15,21 @@ enum GMRDesign {
     static let surface = Color(uiColor: .secondarySystemGroupedBackground)
     static let separator = Color.primary.opacity(0.08)
 
-    static var accent: Color {
-        let storedHex = UserDefaults.standard.string(forKey: "appAccentColorHex") ?? "#607D94"
-        let hex = storedHex.trimmingCharacters(in: CharacterSet(charactersIn: "#")).uppercased()
-        guard hex.count == 6, let value = UInt32(hex, radix: 16) else {
-            return Color(red: 96.0 / 255.0, green: 125.0 / 255.0, blue: 148.0 / 255.0)
+    static func color(hex: String) -> Color? {
+        let normalizedHex = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#")).uppercased()
+        guard normalizedHex.count == 6, let value = UInt32(normalizedHex, radix: 16) else {
+            return nil
         }
         return Color(
             red: Double((value >> 16) & 0xFF) / 255,
             green: Double((value >> 8) & 0xFF) / 255,
             blue: Double(value & 0xFF) / 255
         )
+    }
+
+    static var accent: Color {
+        let storedHex = UserDefaults.standard.string(forKey: "appAccentColorHex") ?? "#607D94"
+        return color(hex: storedHex) ?? Color(red: 96.0 / 255.0, green: 125.0 / 255.0, blue: 148.0 / 255.0)
     }
 }
 

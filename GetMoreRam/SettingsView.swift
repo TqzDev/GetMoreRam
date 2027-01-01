@@ -24,6 +24,29 @@ private struct SettingsCardHeader: View {
     }
 }
 
+private struct AccentColorOption: Identifiable {
+    let hex: String
+
+    var id: String { hex }
+}
+
+private enum AccentColorPalette {
+    static let options = [
+        AccentColorOption(hex: "#607D94"),
+        AccentColorOption(hex: "#3E6B8A"),
+        AccentColorOption(hex: "#3F7D8A"),
+        AccentColorOption(hex: "#487C70"),
+        AccentColorOption(hex: "#4F7954"),
+        AccentColorOption(hex: "#4F6A9B"),
+        AccentColorOption(hex: "#7A6289"),
+        AccentColorOption(hex: "#9B5D70"),
+        AccentColorOption(hex: "#A66A45"),
+        AccentColorOption(hex: "#8E7139"),
+        AccentColorOption(hex: "#58636D"),
+        AccentColorOption(hex: "#74675E")
+    ]
+}
+
 private struct SettingsSectionSpacing: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *) {
@@ -134,18 +157,18 @@ struct SettingsView: View {
                         Text("Dark".loc).tag("dark")
                     }
                     Divider().overlay(GMRDesign.separator)
-                    HStack(spacing: GMRDesign.Space.small) {
-                        Text("Text Color (HEX)".loc)
+                    VStack(alignment: .leading, spacing: GMRDesign.Space.small) {
+                        Text("Accent Color".loc)
                             .font(.body)
-                        Spacer(minLength: 8)
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(GMRDesign.accent)
-                            .frame(width: 22, height: 22)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                            .foregroundStyle(.primary)
+                        LazyVGrid(
+                            columns: Array(repeating: GridItem(.flexible(), spacing: GMRDesign.Space.small), count: 4),
+                            spacing: GMRDesign.Space.medium
+                        ) {
+                            ForEach(AccentColorPalette.options) { option in
+                                accentColorButton(option)
                             }
-                        accentColorHexInput
+                        }
                     }
                     Divider().overlay(GMRDesign.separator)
                     settingsPickerRow(title: "Language".loc, selection: $appLanguage) {
@@ -337,12 +360,18 @@ struct SettingsView: View {
                 viewModel.cancelAuthentication()
             }) {
                 loginModal
+                    .presentationDetents([.large])
             }
             .sheet(isPresented: $viewModel.teamSelectionShow) {
                 teamSelectionView
             }
             .onAppear {
                 if appTheme == "black" { appTheme = "dark" }
+                if !AccentColorPalette.options.contains(where: {
+                    $0.hex.caseInsensitiveCompare(appAccentColorHex) == .orderedSame
+                }) {
+                    appAccentColorHex = "#607D94"
+                }
                 email = sharedModel.account?.appleID ?? Keychain.shared.appleIDEmailAddress ?? ""
                 teamId = sharedModel.team?.identifier ?? ""
                 if anisetteConfigMode == "serverList" {
@@ -365,15 +394,39 @@ struct SettingsView: View {
         "This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.".loc
     }
 
-    private var accentColorHexInput: some View {
-        TextField("#607D94", text: $appAccentColorHex)
-            .font(.body.monospaced())
-            .textInputAutocapitalization(.characters)
-            .autocorrectionDisabled()
-            .multilineTextAlignment(.trailing)
-            .frame(width: 92)
-            .frame(minHeight: 44)
-            .accessibilityLabel("Text Color (HEX)".loc)
+    private func accentColorButton(_ option: AccentColorOption) -> some View {
+        let isSelected = appAccentColorHex.caseInsensitiveCompare(option.hex) == .orderedSame
+
+        return Button {
+            appAccentColorHex = option.hex
+        } label: {
+            VStack(spacing: GMRDesign.Space.xSmall) {
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(GMRDesign.color(hex: option.hex) ?? GMRDesign.accent)
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay {
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(.white)
+                        }
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .strokeBorder(isSelected ? Color.primary.opacity(0.8) : GMRDesign.separator,
+                                          lineWidth: isSelected ? 2 : 1)
+                    }
+                Text(option.hex)
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Accent Color".loc + " " + option.hex)
+        .accessibilityValue(isSelected ? "Selected".loc : "")
     }
 
     private func settingsPickerRow<SelectionValue: Hashable, PickerContent: View>(
@@ -487,7 +540,7 @@ struct SettingsView: View {
 
     var loginModal: some View {
         NavigationStack {
-            GMRPageContent {
+            VStack(spacing: GMRDesign.Space.medium) {
                 GMRSectionCard(title: "Account".loc, systemImage: "person.crop.circle") {
                     TextField("Apple ID".loc, text: $viewModel.appleID)
                         .textContentType(.username)
@@ -546,23 +599,41 @@ struct SettingsView: View {
                 }
 
                 GMRSectionCard(title: "Debugging".loc, systemImage: "ladybug") {
-                    if debuggingLines.isEmpty {
-                        Text("(no sign-in logs yet)".loc)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        LazyVStack(alignment: .leading, spacing: GMRDesign.Space.small) {
-                            ForEach(Array(debuggingLines.enumerated()), id: \.offset) { item in
-                                Text(item.element)
-                                    .font(.system(.footnote, design: .monospaced))
-                                    .foregroundStyle(.secondary)
-                                    .textSelection(.enabled)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: GMRDesign.Space.small) {
+                                if debuggingLines.isEmpty {
+                                    Text("(no sign-in logs yet)".loc)
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                } else {
+                                    ForEach(Array(debuggingLines.enumerated()), id: \.offset) { item in
+                                        Text(item.element)
+                                            .font(.system(.footnote, design: .monospaced))
+                                            .foregroundStyle(.secondary)
+                                            .textSelection(.enabled)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .id(item.offset)
+                                    }
+                                }
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, GMRDesign.Space.xSmall)
+                        }
+                        .scrollIndicators(.hidden)
+                        .frame(maxHeight: .infinity)
+                        .onAppear { scrollDebuggingToLatest(using: proxy) }
+                        .onChange(of: viewModel.logs) { _ in
+                            scrollDebuggingToLatest(using: proxy)
                         }
                     }
                 }
+                .frame(maxHeight: .infinity)
             }
+            .padding(.horizontal, GMRDesign.Space.screen)
+            .padding(.top, GMRDesign.Space.small)
+            .padding(.bottom, GMRDesign.Space.small)
             .navigationTitle("Sign in".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -579,6 +650,13 @@ struct SettingsView: View {
                 viewModel.appleID = email
                 viewModel.password = password
             }
+        }
+    }
+
+    private func scrollDebuggingToLatest(using proxy: ScrollViewProxy) {
+        guard !debuggingLines.isEmpty else { return }
+        DispatchQueue.main.async {
+            proxy.scrollTo(debuggingLines.count - 1, anchor: .bottom)
         }
     }
 

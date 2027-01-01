@@ -81,6 +81,8 @@ extension String: @retroactive LocalizedError {
         "Account": "\u{e1a}\u{e31}\u{e0d}\u{e0a}\u{e35}",
         "Appearance": "\u{e18}\u{e35}\u{e21}",
         "Theme": "\u{e18}\u{e35}\u{e21}",
+        "Accent Color": "\u{e2a}\u{e35}\u{e40}\u{e19}\u{e49}\u{e19}",
+        "Selected": "\u{e40}\u{e25}\u{e37}\u{e2d}\u{e01}\u{e2d}\u{e22}\u{e39}\u{e48}",
         "Language": "\u{e20}\u{e32}\u{e29}\u{e32}",
         "Maintenance": "\u{e01}\u{e32}\u{e23}\u{e08}\u{e31}\u{e14}\u{e01}\u{e32}\u{e23}",
         "App Updates": "\u{e2d}\u{e31}\u{e1b}\u{e40}\u{e14}\u{e15}\u{e41}\u{e2d}\u{e1b}",
