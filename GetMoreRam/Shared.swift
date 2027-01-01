@@ -162,7 +162,8 @@ extension String: @retroactive LocalizedError {
         "Anisette server:": "เซิร์ฟเวอร์ Anisette:",
         "Anisette user agent:": "User Agent ของ Anisette:",
         "Provisioning Serial Number": "Serial Number สำหรับ provisioning",
-        "Provisioning serial is sent to Apple. Leave blank to use the built-in fallback.": "Serial Number นี้จะส่งไปยัง Apple เว้นว่างเพื่อใช้ค่า fallback ของแอป",
+        "Auto-generated synthetic serial": "สร้าง serial สังเคราะห์อัตโนมัติ",
+        "Provisioning serial is sent to Apple. Leave blank to generate and reuse a synthetic serial.": "Serial Number นี้จะส่งไปยัง Apple เว้นว่างเพื่อสร้างและใช้ serial สังเคราะห์ค่าเดิมซ้ำ",
         "App ID activity": "กิจกรรมของ App ID",
         "App:": "แอป:",
         "Apple ID:": "Apple ID:",
@@ -193,14 +194,19 @@ class SharedModel: ObservableObject {
     @AppStorage("AnisetteServer") var anisetteServerURL = "https://ani.jkcoxson.com"
     @AppStorage("AnisetteClientInfo") var anisetteClientInfo = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
     @AppStorage("AnisetteUA") var anisetteUA = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
-    @AppStorage("AnisetteSerialNumber") var anisetteSerialNumber = Constants.GrandSlam.fallbackSerialNumber
+    @AppStorage("AnisetteSerialNumber") var anisetteSerialNumber = ""
+    @AppStorage("AnisetteSyntheticSerialNumber") private var anisetteSyntheticSerialNumber = ""
     @AppStorage("AnisetteProvisioningServer") var anisetteProvisioningServer = ""
     var anisetteHeader: AnisetteRequestHeaders?
     var resolvedAnisetteSerialNumber: String {
         let configuredSerial = anisetteSerialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-        return (configuredSerial.isEmpty || configuredSerial == "0")
-            ? Constants.GrandSlam.fallbackSerialNumber
-            : configuredSerial
+        guard configuredSerial.isEmpty || configuredSerial == "0" else { return configuredSerial }
+
+        if anisetteSyntheticSerialNumber.isEmpty {
+            let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+            anisetteSyntheticSerialNumber = String((0..<10).compactMap { _ in alphabet.randomElement() })
+        }
+        return anisetteSyntheticSerialNumber
     }
     @Published var session: Session? {
         didSet { Keychain.shared.developerPortalSessionData = Self.encode(session) }

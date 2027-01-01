@@ -185,9 +185,9 @@ struct SettingsView: View {
                     title: "Provisioning Serial Number".loc,
                     headerKey: "X-Apple-I-SRL-NO",
                     text: $sharedModel.anisetteSerialNumber,
-                    placeholder: Constants.GrandSlam.fallbackSerialNumber
+                    placeholder: "Auto-generated synthetic serial".loc
                 )
-                Text("Provisioning serial is sent to Apple. Leave blank to use the built-in fallback.".loc)
+                Text("Provisioning serial is sent to Apple. Leave blank to generate and reuse a synthetic serial.".loc)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } header: {
