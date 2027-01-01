@@ -16,7 +16,7 @@ private struct SettingsCardHeader: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: systemImage)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(GMRDesign.accent)
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
@@ -94,164 +94,188 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-        Form {
-            Section {
-                ModernTabHeader(title: "Settings".loc, systemImage: "gearshape.fill")
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                    .listRowBackground(Color.clear)
-            }
-            Section {
-                if sharedModel.isLogin {
-                    HStack {
-                        Text("Email".loc)
-                        Spacer()
-                        Text(email)
-                    }
-                    HStack {
-                        Text("Team ID".loc)
-                        Spacer()
-                        Text(teamId)
-                    }
-                } else {
-                    Button("Sign in".loc) {
-                        viewModel.loginModalShow = true
-                    }
-                    
-                    Button("Import SideStore Account".loc) {
-                        isImportingSideStoreAccount = true
-                    }
-                    .disabled(viewModel.isLoginInProgress)
-                }
-            } header: {
-                SettingsCardHeader(title: "Account".loc, systemImage: "person.crop.circle")
-            } footer: {
-                Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.".loc)
-            }
+            GMRPageContent {
+                GMRSectionCard(title: "Account".loc, systemImage: "person.crop.circle") {
+                    if sharedModel.isLogin {
+                        GMRValueRow(title: "Email".loc, value: email)
+                        Divider().overlay(GMRDesign.separator)
+                        GMRValueRow(title: "Team ID".loc, value: teamId, monospaced: true)
+                    } else {
+                        Button {
+                            viewModel.loginModalShow = true
+                        } label: {
+                            Label("Sign in".loc, systemImage: "person.crop.circle.fill")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(GMRDesign.accent)
 
-            Section {
-                Picker("Theme".loc, selection: $appTheme) {
-                    Text("Light".loc).tag("light")
-                    Text("Dark".loc).tag("dark")
-                }
-                Picker("Language".loc, selection: $appLanguage) {
-                    Text("English".loc).tag("en")
-                    Text("Thai".loc).tag("th")
-                }
-            } header: {
-                SettingsCardHeader(title: "Appearance".loc, systemImage: "circle.lefthalf.filled")
-            }
+                        Button {
+                            isImportingSideStoreAccount = true
+                        } label: {
+                            Label("Import SideStore Account".loc, systemImage: "square.and.arrow.down")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(GMRDesign.accent)
+                        .disabled(viewModel.isLoginInProgress)
 
-            Section {
-                Picker("Configuration Mode".loc, selection: $anisetteConfigMode) {
-                    Text("Server List".loc).tag("serverList")
-                    Text("Custom".loc).tag("custom")
-                }
-
-                if anisetteConfigMode == "serverList" {
-                    if anisetteServers.isEmpty {
-                        Text("No servers are loaded. Refresh the list to try again.".loc)
+                        Text("If you use SideStore and are already signed in, please also try exporting SideStore Account from SideStore settings and import it here to sign in. SideStore 0.6.4+ required.".loc)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                    } else {
-                        Picker("Server".loc, selection: Binding(
-                            get: { sharedModel.anisetteServerURL },
-                            set: { newAddress in
-                                sharedModel.anisetteServerURL = newAddress
-                                Task { await fetchClientInfo(from: newAddress, expectedMode: "serverList") }
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                GMRSectionCard(title: "Appearance".loc, systemImage: "circle.lefthalf.filled") {
+                    settingsPickerRow(title: "Theme".loc, selection: $appTheme) {
+                        Text("Light".loc).tag("light")
+                        Text("Dark".loc).tag("dark")
+                    }
+                    Divider().overlay(GMRDesign.separator)
+                    settingsPickerRow(title: "Language".loc, selection: $appLanguage) {
+                        Text("English".loc).tag("en")
+                        Text("Thai".loc).tag("th")
+                    }
+                }
+
+                GMRSectionCard(title: "Anisette Server Settings".loc, systemImage: "server.rack") {
+                    Picker("Configuration Mode".loc, selection: $anisetteConfigMode) {
+                        Text("Server List".loc).tag("serverList")
+                        Text("Custom".loc).tag("custom")
+                    }
+                    .pickerStyle(.segmented)
+                    .tint(GMRDesign.accent)
+
+                    HStack {
+                        Spacer(minLength: 0)
+                        Button {
+                            if anisetteConfigMode == "serverList" {
+                                Task { await refreshAnisetteServerCatalog() }
+                            } else {
+                                Task { await fetchClientInfo() }
                             }
-                        )) {
-                            ForEach(anisetteServers) { server in
-                                Text(server.name).tag(server.address)
+                        } label: {
+                            Group {
+                                if isLoadingAnisetteServers {
+                                    ProgressView()
+                                        .tint(GMRDesign.accent)
+                                } else {
+                                    Label((anisetteConfigMode == "serverList" ? "Refresh" : "Fetch").loc,
+                                          systemImage: anisetteConfigMode == "serverList" ? "arrow.clockwise" : "arrow.down.circle")
+                                }
                             }
+                            .frame(minHeight: 44)
                         }
+                        .buttonStyle(.bordered)
+                        .tint(GMRDesign.accent)
+                        .disabled(isLoadingAnisetteServers)
                     }
 
-                    Text(sharedModel.anisetteServerURL)
-                        .font(.footnote.monospaced())
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-
-                    headerValueRow(title: "Client Info".loc, value: sharedModel.anisetteClientInfo)
-                    headerValueRow(title: "User Agent".loc, value: sharedModel.anisetteUA)
-
-                } else {
-                    headerFieldRow(title: "Server URL".loc, headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....", isMultiline: true)
-                    headerFieldRow(title: "Client Info".loc, headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
-                    headerFieldRow(title: "User Agent".loc, headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
-                }
-
-                Picker("Serial Number".loc, selection: $anisetteSerialMode) {
-                    Text("Auto Generated".loc).tag("auto")
-                    Text("Enter Manually".loc).tag("manual")
-                }
-                headerFieldRow(
-                    title: "Serial Number".loc,
-                    headerKey: "X-Apple-I-SRL-NO",
-                    text: Binding(
-                        get: { anisetteSerialMode == "auto" ? sharedModel.resolvedAnisetteSerialNumber : sharedModel.anisetteSerialNumber },
-                        set: { if anisetteSerialMode == "manual" { sharedModel.anisetteSerialNumber = $0 } }
-                    ),
-                    placeholder: "Serial Number".loc
-                )
-                .disabled(anisetteSerialMode == "auto")
-            } header: {
-                HStack {
-                    SettingsCardHeader(title: "Anisette Server Settings".loc, systemImage: "server.rack")
-                    Spacer()
-                    Button {
-                        if anisetteConfigMode == "serverList" {
-                            Task { await refreshAnisetteServerCatalog() }
+                    if anisetteConfigMode == "serverList" {
+                        if anisetteServers.isEmpty {
+                            Label("No servers are loaded. Refresh the list to try again.".loc,
+                                  systemImage: "exclamationmark.circle")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         } else {
-                            Task { await fetchClientInfo() }
+                            Picker("Server".loc, selection: Binding(
+                                get: { sharedModel.anisetteServerURL },
+                                set: { newAddress in
+                                    sharedModel.anisetteServerURL = newAddress
+                                    Task { await fetchClientInfo(from: newAddress, expectedMode: "serverList") }
+                                }
+                            )) {
+                                ForEach(anisetteServers) { server in
+                                    Text(server.name).tag(server.address)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                            .tint(GMRDesign.accent)
                         }
-                    } label: {
-                        Label((anisetteConfigMode == "serverList" ? "Refresh" : "Fetch").loc,
-                              systemImage: anisetteConfigMode == "serverList" ? "arrow.clockwise" : "arrow.down.circle")
-                    }
-                    .disabled(isLoadingAnisetteServers)
-                }
-            }
 
-            Section {
-                HStack {
-                    Text("Installed version".loc)
-                    Spacer()
-                    Text(installedVersion)
-                        .foregroundStyle(.secondary)
-                }
-                Button {
-                    Task { await checkForUpdates() }
-                } label: {
-                    if isCheckingForUpdates {
-                        ProgressView("Checking for updates…".loc)
+                        GMRValueRow(title: "Server URL".loc, value: sharedModel.anisetteServerURL, monospaced: true)
+                        GMRValueRow(title: "Client Info".loc, value: sharedModel.anisetteClientInfo, monospaced: true)
+                        GMRValueRow(title: "User Agent".loc, value: sharedModel.anisetteUA, monospaced: true)
                     } else {
-                        Text("Check for Updates".loc)
+                        headerFieldRow(title: "Server URL".loc, headerKey: "", text: $sharedModel.anisetteServerURL, placeholder: "https://....")
+                        headerFieldRow(title: "Client Info".loc, headerKey: "", text: $sharedModel.anisetteClientInfo, placeholder: "<MacBookPro> ...", isMultiline: true)
+                        headerFieldRow(title: "User Agent".loc, headerKey: "", text: $sharedModel.anisetteUA, placeholder: "akd/1.0 ...", isMultiline: true)
+                    }
+
+                }
+
+                GMRSectionCard(title: "Serial Number".loc, systemImage: "number") {
+                    settingsPickerRow(title: "Serial Number".loc, selection: $anisetteSerialMode) {
+                        Text("Auto Generated".loc).tag("auto")
+                        Text("Enter Manually".loc).tag("manual")
+                    }
+                    headerFieldRow(
+                        title: "Serial Number".loc,
+                        headerKey: "X-Apple-I-SRL-NO",
+                        text: Binding(
+                            get: { anisetteSerialMode == "auto" ? sharedModel.resolvedAnisetteSerialNumber : sharedModel.anisetteSerialNumber },
+                            set: { if anisetteSerialMode == "manual" { sharedModel.anisetteSerialNumber = $0 } }
+                        ),
+                        placeholder: "Serial Number".loc
+                    )
+                    .disabled(anisetteSerialMode == "auto")
+                }
+
+                GMRSectionCard(title: "App Updates".loc, systemImage: "arrow.down.app.fill") {
+                    GMRValueRow(title: "Installed version".loc, value: installedVersion, monospaced: true)
+                    Button {
+                        Task { await checkForUpdates() }
+                    } label: {
+                        HStack {
+                            if isCheckingForUpdates {
+                                ProgressView()
+                                    .tint(GMRDesign.accent)
+                            }
+                            Text("Check for Updates".loc)
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.clockwise")
+                                .accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(GMRDesign.accent)
+                    .disabled(isCheckingForUpdates)
+
+                    if !updateMessage.isEmpty {
+                        Text(updateMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(updateAvailable ? GMRDesign.accent : Color.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if updateAvailable, let latestIPAURL {
+                        Button {
+                            openURL(latestIPAURL)
+                        } label: {
+                            Label("Download Update".loc, systemImage: "arrow.down.to.line")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(GMRDesign.accent)
                     }
                 }
-                .disabled(isCheckingForUpdates)
 
-                if !updateMessage.isEmpty {
-                    Text(updateMessage)
-                        .font(.footnote)
-                        .foregroundStyle(updateAvailable ? Color.accentColor : Color.secondary)
-                }
-
-                if updateAvailable, let latestIPAURL {
-                    Button("Download Update".loc) {
-                        openURL(latestIPAURL)
+                GMRSectionCard(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver") {
+                    Button(role: .destructive) {
+                        cleanupConfirmation = true
+                    } label: {
+                        Label("Clean Up Keychain".loc, systemImage: "trash")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
+                    .buttonStyle(.bordered)
                 }
-            } header: {
-                SettingsCardHeader(title: "App Updates".loc, systemImage: "arrow.down.app.fill")
             }
-
-            Section {
-                Button("Clean Up Keychain".loc, role: .destructive) {
-                    cleanupConfirmation = true
-                }
-            } header: {
-                SettingsCardHeader(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver")
-            }
+            .navigationTitle("Settings".loc)
+            .navigationBarTitleDisplayMode(.large)
+            .scrollDismissesKeyboard(.immediately)
             .alert("Clean Up Keychain".loc, isPresented: $cleanupConfirmation) {
                 Button("Cancel".loc, role: .cancel) { }
                 Button("Clean Up Keychain".loc, role: .destructive) {
@@ -260,68 +284,74 @@ struct SettingsView: View {
             } message: {
                 Text("This will clear app data except Serial Number and Apple ID credentials, then close the app.".loc)
             }
-        }
-        .scrollContentBackground(.hidden)
-        .listStyle(.insetGrouped)
-        .modifier(SettingsSectionSpacing())
-        .background(Color(uiColor: .systemGroupedBackground))
-        .scrollDismissesKeyboard(.immediately)
-        .navigationTitle("")
-        .alert("Error".loc, isPresented: $errorShow){
-            Button("OK".loc, action: {
-            })
-        } message: {
-            Text(errorInfo)
-        }
-        .alert("SideStore Account".loc, isPresented: $importResultShow){
-            Button("OK".loc, action: {
-            })
-        } message: {
-            Text(importResultInfo)
-        }
-        .alert("File Password".loc, isPresented: $sideStoreFilePasswordShow){
-            SecureField("Password", text: $sideStoreFilePassword)
-            Button("Import".loc, action: {
-                importEncryptedSideStoreAccount()
-            })
-            Button("Cancel".loc, role: .cancel, action: {
-                cancelSideStoreFilePassword()
-            })
-        } message: {
-            Text("This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.".loc)
-        }
-        .fileImporter(
-            isPresented: $isImportingSideStoreAccount,
-            allowedContentTypes: [.sideStoreConfiguration, .json, .data],
-            allowsMultipleSelection: false
-        ) { result in
-            importSideStoreAccount(result)
-        }
-
-        .sheet(isPresented: $viewModel.loginModalShow, onDismiss: {
-            viewModel.cancelAuthentication()
-        }) {
-            loginModal
-        }
-        .sheet(isPresented: $viewModel.teamSelectionShow) {
-            teamSelectionView
-        }
-        .onAppear {
-            if appTheme == "black" { appTheme = "dark" }
-            email = sharedModel.account?.appleID ?? Keychain.shared.appleIDEmailAddress ?? ""
-            teamId = sharedModel.team?.identifier ?? ""
-            if anisetteConfigMode == "serverList" {
-                Task { await refreshAnisetteServerCatalog() }
+            .alert("Error".loc, isPresented: $errorShow) {
+                Button("OK".loc) { }
+            } message: {
+                Text(errorInfo)
             }
-        }
-        .onChange(of: anisetteConfigMode) { newMode in
-            if newMode == "serverList" {
-                Task { await refreshAnisetteServerCatalog() }
+            .alert("SideStore Account".loc, isPresented: $importResultShow) {
+                Button("OK".loc) { }
+            } message: {
+                Text(importResultInfo)
             }
-        }
+            .alert("File Password".loc, isPresented: $sideStoreFilePasswordShow) {
+                SecureField("Password", text: $sideStoreFilePassword)
+                Button("Import".loc) {
+                    importEncryptedSideStoreAccount()
+                }
+                Button("Cancel".loc, role: .cancel) {
+                    cancelSideStoreFilePassword()
+                }
+            } message: {
+                Text("This SideStore account file is encrypted. Enter the file password you chose while exporting it from SideStore.".loc)
+            }
+            .fileImporter(
+                isPresented: $isImportingSideStoreAccount,
+                allowedContentTypes: [.sideStoreConfiguration, .json, .data],
+                allowsMultipleSelection: false
+            ) { result in
+                importSideStoreAccount(result)
+            }
+            .sheet(isPresented: $viewModel.loginModalShow, onDismiss: {
+                viewModel.cancelAuthentication()
+            }) {
+                loginModal
+            }
+            .sheet(isPresented: $viewModel.teamSelectionShow) {
+                teamSelectionView
+            }
+            .onAppear {
+                if appTheme == "black" { appTheme = "dark" }
+                email = sharedModel.account?.appleID ?? Keychain.shared.appleIDEmailAddress ?? ""
+                teamId = sharedModel.team?.identifier ?? ""
+                if anisetteConfigMode == "serverList" {
+                    Task { await refreshAnisetteServerCatalog() }
+                }
+            }
+            .onChange(of: anisetteConfigMode) { newMode in
+                if newMode == "serverList" {
+                    Task { await refreshAnisetteServerCatalog() }
+                }
+            }
         }
     }
 
+    private func settingsPickerRow<SelectionValue: Hashable, PickerContent: View>(
+        title: String,
+        selection: Binding<SelectionValue>,
+        @ViewBuilder content: () -> PickerContent
+    ) -> some View {
+        HStack {
+            Text(title)
+                .font(.body)
+                .foregroundStyle(.primary)
+            Spacer(minLength: 8)
+            Picker(title, selection: selection, content: content)
+                .pickerStyle(.menu)
+                .tint(GMRDesign.accent)
+        }
+        .frame(minHeight: 44)
+    }
     private var installedVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
     }
@@ -417,54 +447,83 @@ struct SettingsView: View {
 
     var loginModal: some View {
         NavigationStack {
-            Form {
-                Section {
+            GMRPageContent {
+                GMRSectionCard(title: "Account".loc, systemImage: "person.crop.circle") {
                     TextField("Apple ID".loc, text: $viewModel.appleID)
                         .textContentType(.username)
                         .keyboardType(.emailAddress)
-                        .autocapitalization(.none)
-                        .disableAutocorrection(true)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                         .disabled(viewModel.isLoginInProgress)
+                        .padding(.vertical, 4)
+
                     SecureField("Password".loc, text: $viewModel.password)
                         .textContentType(.password)
                         .disabled(viewModel.isLoginInProgress)
+                        .padding(.vertical, 4)
+
                     if !viewModel.needVerificationCode {
-                        Button("Continue".loc) {
+                        Button {
                             Task { await loginButtonClicked() }
+                        } label: {
+                            HStack {
+                                if viewModel.isLoginInProgress {
+                                    ProgressView().tint(.white)
+                                }
+                                Text("Continue".loc)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44)
                         }
+                        .buttonStyle(.borderedProminent)
+                        .tint(GMRDesign.accent)
                         .disabled(continueButtonDisabled)
                     }
-                } header: {
-                    SettingsCardHeader(title: "Account".loc, systemImage: "person.crop.circle")
                 }
+
                 if viewModel.needVerificationCode {
-                    Section {
-                        TextField("", text: $viewModel.verificationCode)
+                    GMRSectionCard(title: "Verification Code".loc, systemImage: "number") {
+                        TextField("Verification Code".loc, text: $viewModel.verificationCode)
                             .keyboardType(.numberPad)
                             .textContentType(.oneTimeCode)
                             .disabled(viewModel.isVerificationCodeSubmitting)
-                        Button("Continue".loc) {
+                            .padding(.vertical, 4)
+
+                        Button {
                             Task { await loginButtonClicked() }
+                        } label: {
+                            HStack {
+                                if viewModel.isVerificationCodeSubmitting {
+                                    ProgressView().tint(.white)
+                                }
+                                Text("Continue".loc)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44)
                         }
+                        .buttonStyle(.borderedProminent)
+                        .tint(GMRDesign.accent)
                         .disabled(continueButtonDisabled)
-                    } header: {
-                        SettingsCardHeader(title: "Verification Code".loc, systemImage: "number")
                     }
                 }
-                Section {
-                    Text(viewModel.logs)
-                        .font(.system(.subheadline, design: .monospaced))
-                } header: {
-                    SettingsCardHeader(title: "Debugging".loc, systemImage: "ladybug")
+
+                GMRSectionCard {
+                    DisclosureGroup {
+                        Text(viewModel.logs.isEmpty ? "(no sign-in logs yet)".loc : viewModel.logs)
+                            .font(.system(.footnote, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } label: {
+                        Label("Debugging".loc, systemImage: "ladybug")
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                    }
+                    .tint(GMRDesign.accent)
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Sign in".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel".loc, role: .cancel) {
                         viewModel.cancelAuthentication()
                         viewModel.loginModalShow = false
@@ -479,7 +538,7 @@ struct SettingsView: View {
             }
         }
     }
-    
+
     var teamSelectionView: some View {
         NavigationStack {
             List {
@@ -487,20 +546,41 @@ struct SettingsView: View {
                     Button {
                         selectTeam(team)
                     } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(team.name)
-                                .foregroundStyle(.primary)
-                            Text("\(team.identifier) · \(teamTypeDescription(team.type))")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
+                        HStack(spacing: GMRDesign.Space.medium) {
+                            Image(systemName: "person.3.sequence.fill")
+                                .font(.title3)
+                                .foregroundStyle(GMRDesign.accent)
+                                .frame(width: 44, height: 44)
+                                .background(GMRDesign.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                            VStack(alignment: .leading, spacing: GMRDesign.Space.xSmall) {
+                                Text(team.name)
+                                    .font(.body.weight(.medium))
+                                    .foregroundStyle(.primary)
+                                Text("\(team.identifier) / \(teamTypeDescription(team.type))")
+                                    .font(.footnote.monospaced())
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
                         }
+                        .padding(.vertical, GMRDesign.Space.small)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .listRowBackground(GMRDesign.surface)
                 }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(GMRDesign.background)
             .navigationTitle("Choose Team".loc)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel".loc, role: .cancel) {
                         cancelTeamSelection()
                     }
@@ -508,7 +588,6 @@ struct SettingsView: View {
             }
         }
     }
-    
     // stolen from sidestore
     private func headerFieldRow(
         title: String,
@@ -519,58 +598,51 @@ struct SettingsView: View {
         autocapitalization: UITextAutocapitalizationType = .none
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            HStack(alignment: .firstTextBaseline) {
                 Text(title)
-                    .font(.system(size: 15))
-                .foregroundColor(.primary)
-                Spacer()
-                Text(headerKey)
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundColor(.secondary)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary)
+                Spacer(minLength: 8)
+                if !headerKey.isEmpty {
+                    Text(headerKey)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
             
             if isMultiline {
                 #if !os(tvOS)
                 TextEditor(text: text)
-                    .font(.system(size: 12, design: .monospaced))
-                    .foregroundColor(.primary)
-                    .frame(minHeight: 64)
-                    .padding(6)
-                    .background(Color.white.opacity(0.06))
-                    .cornerRadius(8)
+                    .font(.footnote.monospaced())
+                    .foregroundStyle(.primary)
+                    .frame(minHeight: 72)
+                    .padding(GMRDesign.Space.small)
+                    .scrollContentBackground(.hidden)
+                    .background(GMRDesign.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 #else
                 TextField(placeholder, text: text)
-                    .font(.system(size: 13, design: .monospaced))
-                    .foregroundColor(.primary)
-                    .padding(8)
-                    .background(Color.primary.opacity(0.05))
-                    .cornerRadius(8)
+                    .font(.footnote.monospaced())
+                    .foregroundStyle(.primary)
+                    .padding(GMRDesign.Space.small)
+                    .background(GMRDesign.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 #endif
             } else {
                 TextField(placeholder, text: text)
-                    .font(.system(size: 13, design: .monospaced))
-                    .foregroundColor(.primary)
-                    .autocapitalization(autocapitalization)
-                    .disableAutocorrection(true)
-                    .padding(8)
-                    .background(Color.primary.opacity(0.05))
-                    .cornerRadius(8)
+                    .font(.footnote.monospaced())
+                    .foregroundStyle(.primary)
+                    .textInputAutocapitalization(autocapitalization == .none ? .never : .sentences)
+                    .autocorrectionDisabled()
+                    .padding(GMRDesign.Space.small)
+                    .frame(minHeight: 44)
+                    .background(GMRDesign.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
-
     }
 
     private func headerValueRow(title: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(size: 15))
-                .foregroundStyle(.primary)
-            Text(value)
-                .font(.system(size: 12, design: .monospaced))
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
-        }
-        .padding(.vertical, 4)
+        GMRValueRow(title: title, value: value, monospaced: true)
     }
 
     private func refreshAnisetteServerCatalog() async {

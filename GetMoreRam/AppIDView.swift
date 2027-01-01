@@ -18,53 +18,58 @@ struct AppIDEditView : View {
     @State private var responseCopied = false
     
     var body: some View {
-        Form {
-            Section {
+        GMRPageContent {
+            GMRSectionCard(title: viewModel.appID.name.isEmpty ? "App IDs".loc : viewModel.appID.name, systemImage: "app.badge") {
+                GMRValueRow(title: "Bundle ID".loc, value: viewModel.bundleID, monospaced: true)
+            }
+
+            GMRSectionCard {
                 Button {
                     Task { await addIncreasedMemoryLimit() }
                 } label: {
-                    Text("Add Increased Memory Limit".loc)
+                    Label("Add Increased Memory Limit".loc, systemImage: "plus.circle")
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(GMRDesign.accent)
+
                 Button(role: .destructive) {
                     Task { await removeIncreasedMemoryLimit() }
                 } label: {
-                    Text("Remove Increased Memory Limit".loc)
+                    Label("Remove Increased Memory Limit".loc, systemImage: "minus.circle")
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
+                .buttonStyle(.bordered)
+
                 Button {
                     Task { await check() }
                 } label: {
-                    Text("Check".loc)
+                    Label("Check".loc, systemImage: "checkmark.circle")
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
+                .buttonStyle(.bordered)
             }
-            
-            Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("Server Response".loc)
-                            .font(.headline)
-                        Spacer()
-                        Button {
-                            UIPasteboard.general.string = viewModel.result
-                            responseCopied = true
-                        } label: {
-                            Label(responseCopied ? "Copied".loc : "Copy Response".loc,
-                                  systemImage: responseCopied ? "checkmark" : "doc.on.doc")
-                                .labelStyle(.iconOnly)
-                        }
-                        .disabled(viewModel.result.isEmpty)
-                        .accessibilityLabel(responseCopied ? "Copied".loc : "Copy Response".loc)
+
+            GMRSectionCard(title: "Server Response".loc, systemImage: "text.alignleft") {
+                HStack {
+                    Spacer(minLength: 0)
+                    Button {
+                        UIPasteboard.general.string = viewModel.result
+                        responseCopied = true
+                    } label: {
+                        Label(responseCopied ? "Copied".loc : "Copy Response".loc,
+                              systemImage: responseCopied ? "checkmark" : "doc.on.doc")
                     }
-                    Text(viewModel.result.isEmpty ? "No server response".loc : viewModel.result)
-                        .font(.system(.subheadline, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    .disabled(viewModel.result.isEmpty)
+                    .accessibilityLabel(responseCopied ? "Copied".loc : "Copy Response".loc)
                 }
-            } header: {
-                EmptyView()
+                Text(viewModel.result.isEmpty ? "No server response".loc : viewModel.result)
+                    .font(.system(.footnote, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color(uiColor: .systemGroupedBackground))
         .alert("Error".loc, isPresented: $errorShow){
             Button("OK".loc, action: {
             })
@@ -137,89 +142,77 @@ struct AppIDView : View {
     
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    ModernTabHeader(
-                        title: "App IDs".loc,
-                        systemImage: "square.stack.3d.up.fill",
-                        trailingText: "\(viewModel.appIDs.count)"
-                    )
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                    .listRowBackground(Color.clear)
-                }
-
-                Section {
+            GMRPageContent {
+                if viewModel.appIDs.isEmpty {
+                    GMRSectionCard {
+                        GMREmptyState(
+                            title: "App IDs".loc,
+                            message: "(none loaded)".loc,
+                            systemImage: "square.stack.3d.up"
+                        )
+                    }
+                } else {
                     ForEach(viewModel.appIDs, id: \.self) { appID in
                         NavigationLink {
                             AppIDEditView(viewModel: appID)
                         } label: {
-                            HStack(spacing: 14) {
-                                Image(systemName: "app.badge")
-                                    .font(.title3.weight(.semibold))
-                                    .foregroundStyle(.tint)
-                                    .frame(width: 42, height: 42)
-                                    .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+                            GMRSectionCard {
+                                HStack(spacing: GMRDesign.Space.medium) {
+                                    Image(systemName: "app.badge")
+                                        .font(.title3.weight(.medium))
+                                        .foregroundStyle(GMRDesign.accent)
+                                        .frame(width: 44, height: 44)
+                                        .background(GMRDesign.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(appID.appID.name.isEmpty ? appID.bundleID : appID.appID.name)
-                                        .font(.body)
-                                        .foregroundStyle(.primary)
-                                        .lineLimit(1)
-                                    Text(appID.bundleID)
-                                        .font(.footnote.monospaced())
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(2)
-                                        .textSelection(.enabled)
+                                    VStack(alignment: .leading, spacing: GMRDesign.Space.xSmall) {
+                                        Text(appID.appID.name.isEmpty ? appID.bundleID : appID.appID.name)
+                                            .font(.body.weight(.medium))
+                                            .foregroundStyle(.primary)
+                                            .lineLimit(2)
+                                            .multilineTextAlignment(.leading)
+                                        Text(appID.bundleID)
+                                            .font(.system(.footnote, design: .monospaced))
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(2)
+                                            .textSelection(.enabled)
+                                    }
+                                    Spacer(minLength: 4)
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.tertiary)
+                                        .accessibilityHidden(true)
                                 }
-                                Spacer(minLength: 8)
                             }
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background {
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .fill(Color(uiColor: .secondarySystemGroupedBackground))
-                            }
-                            .contentShape(RoundedRectangle(cornerRadius: 18))
+                            .contentShape(RoundedRectangle(cornerRadius: GMRDesign.cornerRadius, style: .continuous))
                         }
                         .buttonStyle(.plain)
                     }
-                } header: {
-                    HStack {
-                        Text("App IDs".loc)
-                            .font(.subheadline)
-                            .foregroundStyle(.primary)
-                        Spacer()
-                        Button {
-                            Task { await refreshButtonClicked() }
-                        } label: {
-                            Group {
-                                if isRefreshing {
-                                    ProgressView()
-                                } else {
-                                    Label("Refresh".loc, systemImage: "arrow.clockwise")
-                                }
-                            }
-                            .font(.subheadline)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.accentColor.opacity(0.10), in: Capsule())
-                        }
-                        .disabled(isRefreshing)
-                    }
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
+            .navigationTitle("App IDs".loc)
+            .navigationBarTitleDisplayMode(.large)
+            .refreshable { await refreshButtonClicked() }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        Task { await refreshButtonClicked() }
+                    } label: {
+                        if isRefreshing {
+                            ProgressView()
+                        } else {
+                            Label("Refresh".loc, systemImage: "arrow.clockwise")
+                        }
+                    }
+                    .disabled(isRefreshing)
+                }
+            }
             .alert("Error".loc, isPresented: $errorShow){
                 Button("OK".loc, action: {
                 })
             } message: {
                 Text(errorInfo.loc)
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .background(Color(uiColor: .systemGroupedBackground))
         }
-        .navigationTitle("")
     }
     
     func refreshButtonClicked() async {

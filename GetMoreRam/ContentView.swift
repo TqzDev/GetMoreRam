@@ -17,9 +17,9 @@ struct ModernTabHeader: View {
         HStack(spacing: 14) {
             Image(systemName: systemImage)
                 .font(.title3.weight(.bold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(GMRDesign.accent)
                 .frame(width: 42, height: 42)
-                .background(Color.accentColor.opacity(0.11), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(GMRDesign.accent.opacity(0.11), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             Text(title)
                 .font(.title2.weight(.bold))
@@ -31,10 +31,10 @@ struct ModernTabHeader: View {
             if let trailingText {
                 Text(trailingText)
                     .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(GMRDesign.accent)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
-                    .background(Color.accentColor.opacity(0.10), in: Capsule())
+                    .background(GMRDesign.accent.opacity(0.10), in: Capsule())
             }
         }
         .padding(14)
@@ -81,7 +81,7 @@ struct ContentView: View {
 
         .environmentObject(DataManager.shared.model)
         .preferredColorScheme(appTheme == "light" ? .light : .dark)
-        .tint(.accentColor)
+        .tint(GMRDesign.accent)
         .toolbarBackground(.visible, for: .tabBar)
         .accessibilityIdentifier("app-language-\(appLanguage)")
         .onAppear {
@@ -116,6 +116,14 @@ private struct LogsView: View {
     @ObservedObject var appIDViewModel: AppIDViewModel
     @EnvironmentObject private var sharedModel: SharedModel
     @State private var copied = false
+
+    private var appName: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Get More Ram"
+    }
+
+    private var bundleID: String {
+        Bundle.main.bundleIdentifier ?? "Unknown"
+    }
 
     private var diagnosticReport: String {
         let bundleID = Bundle.main.bundleIdentifier ?? "Unknown"
@@ -152,47 +160,90 @@ private struct LogsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    ModernTabHeader(title: "Logs".loc, systemImage: "text.alignleft")
-                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                        .listRowBackground(Color.clear)
+            GMRPageContent {
+                GMRSectionCard(title: "Account".loc, systemImage: "person.crop.circle") {
+                    GMRValueRow(
+                        title: "Team ID".loc,
+                        value: sharedModel.team?.identifier ?? "Not signed in".loc,
+                        monospaced: true
+                    )
+                    GMRValueRow(title: "Apple ID".loc, value: maskedAppleIDForDisplay, monospaced: true)
                 }
-                Section {
-                    Text(diagnosticReport)
+
+                GMRSectionCard(title: "App IDs".loc, systemImage: "square.stack.3d.up") {
+                    GMRValueRow(title: "App IDs".loc, value: "\(appIDViewModel.appIDs.count)")
+                    Text(appIDViewModel.appIDs.isEmpty
+                         ? "(none loaded)".loc
+                         : appIDViewModel.appIDs.map(\.bundleID).joined(separator: "\n"))
                         .font(.system(.footnote, design: .monospaced))
+                        .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 4)
-                } header: {
+                }
+
+                GMRSectionCard(title: "Diagnostics".loc, systemImage: "info.circle") {
+                    GMRValueRow(title: "App:".loc, value: appName)
+                    GMRValueRow(title: "Bundle ID".loc, value: bundleID, monospaced: true)
+                    GMRValueRow(title: "iOS".loc, value: UIDevice.current.systemVersion, monospaced: true)
+                }
+
+                GMRSectionCard(title: "Anisette Server Settings".loc, systemImage: "server.rack") {
+                    GMRValueRow(title: "Server URL".loc, value: sanitizedServerURL(sharedModel.anisetteServerURL), monospaced: true)
+                    GMRValueRow(title: "Client Info".loc, value: sharedModel.anisetteClientInfo, monospaced: true)
+                    GMRValueRow(title: "User Agent".loc, value: sharedModel.anisetteUA, monospaced: true)
+                }
+
+                GMRSectionCard(title: "Logs".loc, systemImage: "text.alignleft") {
                     HStack {
-                        Text("Diagnostics".loc)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                        Spacer()
-                        Button {
-                            UIPasteboard.general.string = diagnosticReport
-                            copied = true
-                            Task { @MainActor in
-                                try? await Task.sleep(nanoseconds: 1_500_000_000)
-                                copied = false
-                            }
-                        } label: {
-                            Label(copied ? "Copied".loc : "Copy".loc,
-                                  systemImage: copied ? "checkmark" : "doc.on.doc")
-                                .font(.subheadline)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Color.accentColor.opacity(0.10), in: Capsule())
-                        }
+                        Spacer(minLength: 8)
+                        copyButton
                     }
+                    Text(loginViewModel.logs.isEmpty ? "(no sign-in logs yet)".loc : loginViewModel.logs)
+                        .font(.system(.footnote, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                GMRSectionCard(title: "App ID activity".loc, systemImage: "clock.arrow.circlepath") {
+                    Text(appIDViewModel.logs.isEmpty ? "(no App ID activity yet)".loc : appIDViewModel.logs)
+                        .font(.system(.footnote, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("")
+            .navigationTitle("Logs".loc)
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    copyButton
+                }
+            }
         }
+    }
+
+    private var maskedAppleIDForDisplay: String {
+        if loginViewModel.appleID.isEmpty {
+            return Keychain.shared.appleIDEmailAddress.map(maskAppleID) ?? "Not entered".loc
+        }
+        return maskAppleID(loginViewModel.appleID)
+    }
+
+    private var copyButton: some View {
+        Button {
+            UIPasteboard.general.string = diagnosticReport
+            copied = true
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                copied = false
+            }
+        } label: {
+            Label(copied ? "Copied".loc : "Copy".loc,
+                  systemImage: copied ? "checkmark" : "doc.on.doc")
+        }
+        .font(.subheadline)
+        .disabled(copied)
     }
 
     private func maskAppleID(_ value: String) -> String {
