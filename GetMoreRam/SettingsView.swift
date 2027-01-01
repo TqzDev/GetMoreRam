@@ -66,7 +66,7 @@ struct SettingsView: View {
     
     @State private var errorShow = false
     @State private var errorInfo = ""
-    @State private var cleanupComplete = false
+    @State private var cleanupConfirmation = false
     @State private var importResultShow = false
     @State private var importResultInfo = ""
     @State private var isImportingSideStoreAccount = false
@@ -237,15 +237,18 @@ struct SettingsView: View {
 
             Section {
                 Button("Clean Up Keychain".loc, role: .destructive) {
-                    cleanUp()
+                    cleanupConfirmation = true
                 }
             } header: {
                 SettingsCardHeader(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver")
             }
-            .alert("Clean Up Keychain".loc, isPresented: $cleanupComplete) {
-                Button("OK".loc, role: .cancel) { }
+            .alert("Clean Up Keychain".loc, isPresented: $cleanupConfirmation) {
+                Button("Cancel".loc, role: .cancel) { }
+                Button("Clean Up Keychain".loc, role: .destructive) {
+                    cleanUp()
+                }
             } message: {
-                Text("Please exit the app to finish cleanup.".loc)
+                Text("This will clear app data except Serial Number and Apple ID credentials, then close the app.".loc)
             }
         }
         .scrollContentBackground(.hidden)
@@ -665,7 +668,7 @@ struct SettingsView: View {
         email = ""
         teamId = ""
         Keychain.shared.resetPreservingAppleCredentials()
-        cleanupComplete = true
+        fatalError("Clean Up Keychain requested; app is terminating after cleanup.")
     }
     
     func importSideStoreAccount(_ result: Result<[URL], Error>) {
