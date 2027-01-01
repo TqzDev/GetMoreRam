@@ -70,6 +70,7 @@ struct SettingsView: View {
     @StateObject var viewModel : LoginViewModel
     @EnvironmentObject private var sharedModel : SharedModel
     @AppStorage("appTheme") private var appTheme = "light"
+    @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
     @AppStorage("appLanguage") private var appLanguage = "en"
     @AppStorage("AnisetteConfigMode") private var anisetteConfigMode = "serverList"
     @AppStorage("AnisetteSerialMode") private var anisetteSerialMode = "auto"
@@ -133,22 +134,42 @@ struct SettingsView: View {
                         Text("Dark".loc).tag("dark")
                     }
                     Divider().overlay(GMRDesign.separator)
+                    HStack(spacing: GMRDesign.Space.small) {
+                        Text("Text Color (HEX)".loc)
+                            .font(.body)
+                        Spacer(minLength: 8)
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .fill(GMRDesign.accent)
+                            .frame(width: 22, height: 22)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                            }
+                        TextField("#607D94", text: $appAccentColorHex)
+                            .font(.body.monospaced())
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 92, minHeight: 44)
+                            .accessibilityLabel("Text Color (HEX)".loc)
+                    }
+                    Divider().overlay(GMRDesign.separator)
                     settingsPickerRow(title: "Language".loc, selection: $appLanguage) {
                         Text("English".loc).tag("en")
                         Text("Thai".loc).tag("th")
                     }
                 }
 
-                GMRSectionCard(title: "Anisette Server Settings".loc, systemImage: "server.rack") {
-                    Picker("Configuration Mode".loc, selection: $anisetteConfigMode) {
-                        Text("Server List".loc).tag("serverList")
-                        Text("Custom".loc).tag("custom")
-                    }
-                    .pickerStyle(.segmented)
-                    .tint(GMRDesign.accent)
-
-                    HStack {
-                        Spacer(minLength: 0)
+                GMRSectionCard {
+                    HStack(spacing: GMRDesign.Space.small) {
+                        Image(systemName: "server.rack")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(GMRDesign.accent)
+                            .frame(width: 24, height: 24)
+                        Text("Anisette Server Settings".loc)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Spacer(minLength: 8)
                         Button {
                             if anisetteConfigMode == "serverList" {
                                 Task { await refreshAnisetteServerCatalog() }
@@ -159,18 +180,24 @@ struct SettingsView: View {
                             Group {
                                 if isLoadingAnisetteServers {
                                     ProgressView()
-                                        .tint(GMRDesign.accent)
                                 } else {
-                                    Label((anisetteConfigMode == "serverList" ? "Refresh" : "Fetch").loc,
-                                          systemImage: anisetteConfigMode == "serverList" ? "arrow.clockwise" : "arrow.down.circle")
+                                    Image(systemName: anisetteConfigMode == "serverList" ? "arrow.clockwise" : "arrow.down.circle")
                                 }
                             }
-                            .frame(minHeight: 44)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.bordered)
                         .tint(GMRDesign.accent)
                         .disabled(isLoadingAnisetteServers)
+                        .accessibilityLabel((anisetteConfigMode == "serverList" ? "Refresh" : "Fetch").loc)
                     }
+                    Picker("Configuration Mode".loc, selection: $anisetteConfigMode) {
+                        Text("Server List".loc).tag("serverList")
+                        Text("Custom".loc).tag("custom")
+                    }
+                    .pickerStyle(.segmented)
+                    .tint(GMRDesign.accent)
 
                     if anisetteConfigMode == "serverList" {
                         if anisetteServers.isEmpty {
@@ -208,8 +235,8 @@ struct SettingsView: View {
 
                 GMRSectionCard(title: "Serial Number".loc, systemImage: "number") {
                     settingsPickerRow(title: "Serial Number".loc, selection: $anisetteSerialMode) {
-                        Text("Auto Generated".loc).tag("auto")
-                        Text("Enter Manually".loc).tag("manual")
+                        Text("Auto".loc).tag("auto")
+                        Text("Manual".loc).tag("manual")
                     }
                     headerFieldRow(
                         title: "Serial Number".loc,
@@ -334,6 +361,10 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    private var debuggingLines: [String] {
+        viewModel.logs.split(whereSeparator: \.isNewline).map(String.init)
     }
 
     private func settingsPickerRow<SelectionValue: Hashable, PickerContent: View>(
@@ -505,19 +536,22 @@ struct SettingsView: View {
                     }
                 }
 
-                GMRSectionCard {
-                    DisclosureGroup {
-                        Text(viewModel.logs.isEmpty ? "(no sign-in logs yet)".loc : viewModel.logs)
-                            .font(.system(.footnote, design: .monospaced))
+                GMRSectionCard(title: "Debugging".loc, systemImage: "ladybug") {
+                    if debuggingLines.isEmpty {
+                        Text("(no sign-in logs yet)".loc)
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    } label: {
-                        Label("Debugging".loc, systemImage: "ladybug")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
+                    } else {
+                        LazyVStack(alignment: .leading, spacing: GMRDesign.Space.small) {
+                            ForEach(Array(debuggingLines.enumerated()), id: \.offset) { item in
+                                Text(item.element)
+                                    .font(.system(.footnote, design: .monospaced))
+                                    .foregroundStyle(.secondary)
+                                    .textSelection(.enabled)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
                     }
-                    .tint(GMRDesign.accent)
                 }
             }
             .navigationTitle("Sign in".loc)

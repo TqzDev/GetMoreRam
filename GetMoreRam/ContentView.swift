@@ -58,6 +58,7 @@ struct ContentView: View {
     @StateObject private var loginViewModel = LoginViewModel.shared
     @AppStorage("appTheme") private var appTheme = "light"
     @AppStorage("appLanguage") private var appLanguage = "en"
+    @AppStorage("appAccentColorHex") private var appAccentColorHex = "#607D94"
     @State private var selectedTab = 0
 
     var body: some View {
@@ -171,7 +172,9 @@ private struct LogsView: View {
                 }
 
                 GMRSectionCard(title: "App IDs".loc, systemImage: "square.stack.3d.up") {
-                    GMRValueRow(title: "App IDs".loc, value: "\(appIDViewModel.appIDs.count)")
+                    Text("\(appIDViewModel.appIDs.count)")
+                        .font(.title3.weight(.medium))
+                        .foregroundStyle(.secondary)
                     Text(appIDViewModel.appIDs.isEmpty
                          ? "(none loaded)".loc
                          : appIDViewModel.appIDs.map(\.bundleID).joined(separator: "\n"))
@@ -194,10 +197,6 @@ private struct LogsView: View {
                 }
 
                 GMRSectionCard(title: "Logs".loc, systemImage: "text.alignleft") {
-                    HStack {
-                        Spacer(minLength: 8)
-                        copyButton
-                    }
                     Text(loginViewModel.logs.isEmpty ? "(no sign-in logs yet)".loc : loginViewModel.logs)
                         .font(.system(.footnote, design: .monospaced))
                         .foregroundStyle(.secondary)

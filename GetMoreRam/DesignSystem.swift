@@ -15,12 +15,18 @@ enum GMRDesign {
     static let surface = Color(uiColor: .secondarySystemGroupedBackground)
     static let separator = Color.primary.opacity(0.08)
 
-    static let accent = Color(uiColor: UIColor { traits in
-        if traits.userInterfaceStyle == .dark {
-            return UIColor(red: 0.62, green: 0.73, blue: 0.81, alpha: 1)
+    static var accent: Color {
+        let storedHex = UserDefaults.standard.string(forKey: "appAccentColorHex") ?? "#607D94"
+        let hex = storedHex.trimmingCharacters(in: CharacterSet(charactersIn: "#")).uppercased()
+        guard hex.count == 6, let value = UInt32(hex, radix: 16) else {
+            return Color(red: 96.0 / 255.0, green: 125.0 / 255.0, blue: 148.0 / 255.0)
         }
-        return UIColor(red: 96.0 / 255.0, green: 125.0 / 255.0, blue: 148.0 / 255.0, alpha: 1)
-    })
+        return Color(
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
+    }
 }
 
 struct GMRSectionCard<Content: View>: View {

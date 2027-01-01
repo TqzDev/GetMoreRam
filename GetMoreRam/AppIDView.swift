@@ -50,18 +50,24 @@ struct AppIDEditView : View {
                 .buttonStyle(.bordered)
             }
 
-            GMRSectionCard(title: "Server Response".loc, systemImage: "text.alignleft") {
+            GMRSectionCard {
                 HStack {
+                    Image(systemName: "text.alignleft")
+                        .foregroundStyle(GMRDesign.accent)
+                    Text("Server Response".loc)
+                        .font(.headline)
                     Spacer(minLength: 0)
                     Button {
                         UIPasteboard.general.string = viewModel.result
                         responseCopied = true
                     } label: {
-                        Label(responseCopied ? "Copied".loc : "Copy Response".loc,
-                              systemImage: responseCopied ? "checkmark" : "doc.on.doc")
+                        Image(systemName: responseCopied ? "checkmark" : "doc.on.doc")
+                            .frame(width: 44, height: 44)
                     }
                     .disabled(viewModel.result.isEmpty)
                     .accessibilityLabel(responseCopied ? "Copied".loc : "Copy Response".loc)
+                    .buttonStyle(.bordered)
+                    .tint(GMRDesign.accent)
                 }
                 Text(viewModel.result.isEmpty ? "No server response".loc : viewModel.result)
                     .font(.system(.footnote, design: .monospaced))
@@ -168,7 +174,9 @@ struct AppIDView : View {
                                         Text(appID.appID.name.isEmpty ? appID.bundleID : appID.appID.name)
                                             .font(.body.weight(.medium))
                                             .foregroundStyle(.primary)
-                                            .lineLimit(2)
+                                            .lineLimit(1)
+                                            .truncationMode(.tail)
+                                            .layoutPriority(1)
                                             .multilineTextAlignment(.leading)
                                         Text(appID.bundleID)
                                             .font(.system(.footnote, design: .monospaced))
@@ -191,6 +199,10 @@ struct AppIDView : View {
             }
             .navigationTitle("App IDs".loc)
             .navigationBarTitleDisplayMode(.large)
+            .task {
+                guard DataManager.shared.model.session != nil else { return }
+                await refreshButtonClicked()
+            }
             .refreshable { await refreshButtonClicked() }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
