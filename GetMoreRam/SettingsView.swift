@@ -207,19 +207,6 @@ struct SettingsView: View {
             }
 
             Section {
-                Button("Clean Up Keychain".loc, role: .destructive) {
-                    cleanUp()
-                }
-            } header: {
-                SettingsCardHeader(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver")
-            }
-            .alert("Clean Up Keychain".loc, isPresented: $cleanupComplete) {
-                Button("OK".loc, role: .cancel) { }
-            } message: {
-                Text("Please exit the app to finish cleanup.".loc)
-            }
-
-            Section {
                 HStack {
                     Text("Installed version".loc)
                     Spacer()
@@ -250,6 +237,19 @@ struct SettingsView: View {
                 }
             } header: {
                 SettingsCardHeader(title: "App Updates".loc, systemImage: "arrow.down.app.fill")
+            }
+
+            Section {
+                Button("Clean Up Keychain".loc, role: .destructive) {
+                    cleanUp()
+                }
+            } header: {
+                SettingsCardHeader(title: "Maintenance".loc, systemImage: "wrench.and.screwdriver")
+            }
+            .alert("Clean Up Keychain".loc, isPresented: $cleanupComplete) {
+                Button("OK".loc, role: .cancel) { }
+            } message: {
+                Text("Please exit the app to finish cleanup.".loc)
             }
         }
         .scrollContentBackground(.hidden)
