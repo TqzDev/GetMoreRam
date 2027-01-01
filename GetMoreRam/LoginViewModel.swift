@@ -141,13 +141,14 @@ class LoginViewModel: ObservableObject {
                 }
                 anisetteData.clientInfo = DataManager.shared.model.anisetteClientInfo
                 anisetteData.userAgent = DataManager.shared.model.anisetteUA
-                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = anisetteData.userAgent
+                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = Constants.GrandSlam.userAgent
                 DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
                 DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID = Constants.GrandSlam.clientBundleID
                 DeveloperPortal.shared.customHeaders.grandSlam.clientAppName = Constants.GrandSlam.clientAppName
                 if attempt == 1 {
                     logs += "GrandSlam app name: \(DeveloperPortal.shared.customHeaders.grandSlam.clientAppName)\n"
                     logs += "GrandSlam bundle ID: \(DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID)\n"
+                    logs += "GrandSlam User-Agent: \(DeveloperPortal.shared.customHeaders.grandSlam.userAgent)\n"
                     logs += "Anisette client info: \(DataManager.shared.model.anisetteClientInfo)\n"
                     logs += "Anisette user agent: \(DataManager.shared.model.anisetteUA)\n"
                 }

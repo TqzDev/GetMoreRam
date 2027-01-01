@@ -51,6 +51,7 @@ struct GrandSlamHeadersTests {
             anisetteData: sampleAnisetteData()
         )
         #expect(request.url == Constants.URLs.grandSlamAuth)
+        #expect(request.value(forHTTPHeaderField: "User-Agent") == Constants.GrandSlam.userAgent)
         #expect(request.value(forHTTPHeaderField: "X-Apple-I-Client-Bundle-Id") == "com.apple.dt.Xcode")
         #expect(request.value(forHTTPHeaderField: "X-Apple-Client-App-Name") == "Xcode")
     }
