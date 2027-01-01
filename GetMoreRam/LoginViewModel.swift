@@ -141,7 +141,7 @@ class LoginViewModel: ObservableObject {
                 }
                 anisetteData.clientInfo = DataManager.shared.model.anisetteClientInfo
                 anisetteData.userAgent = DataManager.shared.model.anisetteUA
-                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = DataManager.shared.model.anisetteUA
+                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = Constants.GrandSlam.userAgent
                 DeveloperPortal.shared.customHeaders.appleAuth.userAgent = DataManager.shared.model.anisetteUA
                 DeveloperPortal.shared.customHeaders.grandSlam.clientBundleID = Constants.GrandSlam.clientBundleID
                 DeveloperPortal.shared.customHeaders.grandSlam.clientAppName = Constants.GrandSlam.clientAppName
