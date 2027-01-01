@@ -199,7 +199,7 @@ struct AppIDView : View {
                                     Label("Refresh".loc, systemImage: "arrow.clockwise")
                                 }
                             }
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .background(Color.accentColor.opacity(0.10), in: Capsule())
