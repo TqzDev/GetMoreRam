@@ -101,6 +101,9 @@ struct ContentView: View {
             }
             await loginViewModel.restoreLoginOnLaunch()
         }
+        .task {
+            await checkForUpdatesSilently()
+        }
         .alert("Sign-in status".loc, isPresented: Binding(
             get: { loginViewModel.launchLoginNotice != nil },
             set: { if !$0 { loginViewModel.launchLoginNotice = nil } }
@@ -114,6 +117,68 @@ struct ContentView: View {
     
     func test() {
         
+    }
+
+    private func checkForUpdatesSilently() async {
+        guard let url = URL(string: "https://api.github.com/repos/TqzDev/GetMoreRam/releases/latest") else { return }
+        var request = URLRequest(url: url, timeoutInterval: 15)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("GetMoreRam", forHTTPHeaderField: "User-Agent")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let response = response as? HTTPURLResponse,
+                  (200..<300).contains(response.statusCode),
+                  let release = try? JSONDecoder().decode(LatestRelease.self, from: data) else { return }
+
+            let latestVersion = release.tagName.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
+            guard let ipaURLString = release.assets.first(where: { $0.name == "GetMoreRam.ipa" })?.browserDownloadURL,
+                  let ipaURL = URL(string: ipaURLString),
+                  ipaURL.scheme == "https", ipaURL.host == "github.com",
+                  let latest = versionComponents(latestVersion),
+                  let current = versionComponents(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") else { return }
+
+            UserDefaults.standard.set(latestVersion, forKey: "latestReleaseVersion")
+            UserDefaults.standard.set(isVersion(latest, newerThan: current), forKey: "hasAvailableUpdate")
+            UserDefaults.standard.set(ipaURL.absoluteString, forKey: "latestReleaseIPAURL")
+        } catch {
+            // Launch checks stay silent when the network is unavailable.
+        }
+    }
+
+    private func versionComponents(_ version: String) -> [Int]? {
+        let parts = version.split(separator: ".")
+        let values = parts.compactMap { Int($0) }
+        return !parts.isEmpty && values.count == parts.count ? values : nil
+    }
+
+    private func isVersion(_ candidate: [Int], newerThan current: [Int]) -> Bool {
+        for index in 0..<max(candidate.count, current.count) {
+            let candidatePart = index < candidate.count ? candidate[index] : 0
+            let currentPart = index < current.count ? current[index] : 0
+            if candidatePart != currentPart { return candidatePart > currentPart }
+        }
+        return false
+    }
+
+    private struct LatestRelease: Decodable {
+        let tagName: String
+        let assets: [Asset]
+
+        enum CodingKeys: String, CodingKey {
+            case tagName = "tag_name"
+            case assets
+        }
+
+        struct Asset: Decodable {
+            let name: String
+            let browserDownloadURL: String
+
+            enum CodingKeys: String, CodingKey {
+                case name
+                case browserDownloadURL = "browser_download_url"
+            }
+        }
     }
 }
 
