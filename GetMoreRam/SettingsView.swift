@@ -311,12 +311,6 @@ struct SettingsView: View {
                         if filtered != newValue { sharedModel.anisetteSerialNumber = filtered }
                     }
                     .disabled(anisetteSerialMode == "auto")
-                    if anisetteSerialMode == "manual" {
-                        Text("Use exactly 10 letters and numbers, including at least one of each. Special characters are not allowed.".loc)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
 
                 GMRSectionCard(title: "App Updates".loc, systemImage: "arrow.down.app.fill") {

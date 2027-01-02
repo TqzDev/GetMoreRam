@@ -162,11 +162,24 @@ struct AppIDView : View {
             GMRPageContent {
                 if viewModel.appIDs.isEmpty {
                     GMRSectionCard {
-                        GMREmptyState(
-                            title: "App IDs".loc,
-                            message: "(none loaded)".loc,
-                            systemImage: "square.stack.3d.up"
-                        )
+                        if isRefreshing && DataManager.shared.model.isLogin {
+                            VStack(spacing: GMRDesign.Space.small) {
+                                ProgressView()
+                                    .controlSize(.large)
+                                    .tint(accentColor)
+                                Text("Loading...".loc)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, GMRDesign.Space.large)
+                        } else {
+                            GMREmptyState(
+                                title: "App IDs".loc,
+                                message: "(none loaded)".loc,
+                                systemImage: "square.stack.3d.up"
+                            )
+                        }
                     }
                 } else {
                     ForEach(viewModel.appIDs, id: \.self) { appID in
