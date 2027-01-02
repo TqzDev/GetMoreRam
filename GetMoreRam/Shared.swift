@@ -79,7 +79,8 @@ extension String: @retroactive LocalizedError {
         "Copy": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01}",
         "Copied": "\u{e04}\u{e31}\u{e14}\u{e25}\u{e2d}\u{e01}\u{e41}\u{e25}\u{e49}\u{e27}",
         "Account": "\u{e1a}\u{e31}\u{e0d}\u{e0a}\u{e35}",
-        "Appearance": "\u{e18}\u{e35}\u{e21}",
+        "Appearance": "การแสดงผล",
+        "Mode": "รูปแบบ",
         "Theme": "\u{e18}\u{e35}\u{e21}",
         "Accent Color": "\u{e2a}\u{e35}",
         "Selected": "\u{e40}\u{e25}\u{e37}\u{e2d}\u{e01}\u{e2d}\u{e22}\u{e39}\u{e48}",
@@ -99,6 +100,8 @@ extension String: @retroactive LocalizedError {
         "Configuration Mode": "โหมดการตั้งค่า",
         "Server List": "รายการเซิร์ฟเวอร์",
         "Custom": "กำหนดเอง",
+        "Auto": "อัตโนมัติ",
+        "Custom Serial Number must contain exactly 10 letters and numbers, including at least one of each, with no special characters.": "Serial Number แบบกำหนดเองต้องมีตัวอักษรและตัวเลขรวม 10 ตัว โดยมีอย่างน้อยอย่างละ 1 ตัว และห้ามใช้อักขระพิเศษ",
         "Server": "เซิร์ฟเวอร์",
         "Refresh Server List": "รีเฟรชรายการเซิร์ฟเวอร์",
         "Loading Server List": "กำลังโหลดรายการเซิร์ฟเวอร์",
@@ -162,6 +165,7 @@ extension String: @retroactive LocalizedError {
         "(no App ID activity yet)": "(ยังไม่มีกิจกรรมของ App ID)",
         "(no sign-in logs yet)": "(ยังไม่มีบันทึกการเข้าสู่ระบบ)",
         "(none loaded)": "(ยังไม่ได้โหลดข้อมูล)",
+        "Loading...": "กำลังโหลด...",
         "Anisette client info:": "ข้อมูลไคลเอนต์ Anisette:",
         "Anisette server:": "เซิร์ฟเวอร์ Anisette:",
         "Anisette user agent:": "User Agent ของ Anisette:",
@@ -209,9 +213,17 @@ class SharedModel: ObservableObject {
     @AppStorage("AnisetteSyntheticSerialNumber") private var anisetteSyntheticSerialNumber = ""
     @AppStorage("AnisetteProvisioningServer") var anisetteProvisioningServer = ""
     var anisetteHeader: AnisetteRequestHeaders?
+    var isValidCustomSerialNumber: Bool {
+        let serial = anisetteSerialNumber
+        guard serial.count == 10 else { return false }
+        let characters = Array(serial)
+        return characters.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
+            && characters.contains(where: { $0.isLetter })
+            && characters.contains(where: { $0.isNumber })
+    }
     var resolvedAnisetteSerialNumber: String {
         let configuredSerial = anisetteSerialNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-        if anisetteSerialMode == "manual", !configuredSerial.isEmpty, configuredSerial != "0" {
+        if anisetteSerialMode == "manual", isValidCustomSerialNumber {
             return configuredSerial
         }
 
