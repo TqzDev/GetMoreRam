@@ -102,6 +102,11 @@ class LoginViewModel: ObservableObject {
         if isLoginInProgress {
             return false
         }
+
+        let sharedModel = DataManager.shared.model
+        if sharedModel.anisetteSerialMode == "manual", !sharedModel.isValidCustomSerialNumber {
+            throw "Custom Serial Number must contain exactly 10 letters and numbers, including at least one of each, with no special characters.".loc
+        }
         
         if resetLogs { logs = "" }
         isLoginInProgress = true

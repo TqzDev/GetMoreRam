@@ -291,9 +291,9 @@ struct SettingsView: View {
                 }
 
                 GMRSectionCard(title: "Serial Number".loc, systemImage: "number") {
-                    settingsPickerRow(title: "Serial Number".loc, selection: $anisetteSerialMode) {
+                    settingsPickerRow(title: "Mode".loc, selection: $anisetteSerialMode) {
                         Text("Auto".loc).tag("auto")
-                        Text("Manual".loc).tag("manual")
+                        Text("Custom".loc).tag("manual")
                     }
                     headerFieldRow(
                         title: "Serial Number".loc,
@@ -302,9 +302,21 @@ struct SettingsView: View {
                             get: { anisetteSerialMode == "auto" ? sharedModel.resolvedAnisetteSerialNumber : sharedModel.anisetteSerialNumber },
                             set: { if anisetteSerialMode == "manual" { sharedModel.anisetteSerialNumber = $0 } }
                         ),
-                        placeholder: "Serial Number".loc
+                        placeholder: "Serial Number".loc,
+                        autocapitalization: .allCharacters
                     )
+                    .onChange(of: sharedModel.anisetteSerialNumber) { newValue in
+                        guard anisetteSerialMode == "manual" else { return }
+                        let filtered = String(newValue.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(10))
+                        if filtered != newValue { sharedModel.anisetteSerialNumber = filtered }
+                    }
                     .disabled(anisetteSerialMode == "auto")
+                    if anisetteSerialMode == "manual" {
+                        Text("Use exactly 10 letters and numbers, including at least one of each. Special characters are not allowed.".loc)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 GMRSectionCard(title: "App Updates".loc, systemImage: "arrow.down.app.fill") {
