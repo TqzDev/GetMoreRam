@@ -103,6 +103,9 @@ struct SettingsView: View {
     @AppStorage("appLanguage") private var appLanguage = "en"
     @AppStorage("AnisetteConfigMode") private var anisetteConfigMode = "serverList"
     @AppStorage("AnisetteSerialMode") private var anisetteSerialMode = "auto"
+    @AppStorage("latestReleaseVersion") private var cachedLatestReleaseVersion = ""
+    @AppStorage("hasAvailableUpdate") private var cachedUpdateAvailable = false
+    @AppStorage("latestReleaseIPAURL") private var cachedLatestIPAURLString = ""
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -123,6 +126,12 @@ struct SettingsView: View {
 
     private var accentColor: Color {
         GMRDesign.color(hex: appAccentColorHex) ?? GMRDesign.accent
+    }
+
+    private var cachedLatestIPAURL: URL? {
+        guard let url = URL(string: cachedLatestIPAURLString),
+              url.scheme == "https", url.host == "github.com" else { return nil }
+        return url
     }
 
 
@@ -339,11 +348,17 @@ struct SettingsView: View {
                             .font(.subheadline)
                             .foregroundStyle(updateAvailable ? accentColor : Color.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                    } else if cachedUpdateAvailable, !cachedLatestReleaseVersion.isEmpty {
+                        Text("Update available: %@".loc.replacingOccurrences(of: "%@", with: cachedLatestReleaseVersion))
+                            .font(.subheadline)
+                            .foregroundStyle(accentColor)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    if updateAvailable, let latestIPAURL {
+                    if (updateMessage.isEmpty ? cachedUpdateAvailable : updateAvailable),
+                       let downloadURL = (updateMessage.isEmpty ? cachedLatestIPAURL : latestIPAURL) {
                         Button {
-                            openURL(latestIPAURL)
+                            openURL(downloadURL)
                         } label: {
                             Label("Download Update".loc, systemImage: "arrow.down.to.line")
                                 .frame(maxWidth: .infinity, minHeight: 44)

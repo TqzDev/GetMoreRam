@@ -132,11 +132,15 @@ struct ContentView: View {
                   let release = try? JSONDecoder().decode(LatestRelease.self, from: data) else { return }
 
             let latestVersion = release.tagName.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
-            guard let latest = versionComponents(latestVersion),
+            guard let ipaURLString = release.assets.first(where: { $0.name == "GetMoreRam.ipa" })?.browserDownloadURL,
+                  let ipaURL = URL(string: ipaURLString),
+                  ipaURL.scheme == "https", ipaURL.host == "github.com",
+                  let latest = versionComponents(latestVersion),
                   let current = versionComponents(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") else { return }
 
             UserDefaults.standard.set(latestVersion, forKey: "latestReleaseVersion")
             UserDefaults.standard.set(isVersion(latest, newerThan: current), forKey: "hasAvailableUpdate")
+            UserDefaults.standard.set(ipaURL.absoluteString, forKey: "latestReleaseIPAURL")
         } catch {
             // Launch checks stay silent when the network is unavailable.
         }
@@ -159,9 +163,21 @@ struct ContentView: View {
 
     private struct LatestRelease: Decodable {
         let tagName: String
+        let assets: [Asset]
 
         enum CodingKeys: String, CodingKey {
             case tagName = "tag_name"
+            case assets
+        }
+
+        struct Asset: Decodable {
+            let name: String
+            let browserDownloadURL: String
+
+            enum CodingKeys: String, CodingKey {
+                case name
+                case browserDownloadURL = "browser_download_url"
+            }
         }
     }
 }
